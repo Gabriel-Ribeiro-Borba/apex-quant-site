@@ -441,6 +441,11 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
 .card h3{font-family:Archivo,sans-serif!important;font-stretch:112%;font-size:13px!important;letter-spacing:.01em!important}
 .guide{background:#121317!important;border-color:var(--line)!important}
 .gstep b{border-color:var(--amb)!important;color:var(--amb)!important}
+.verd b.ent{font-size:19px;font-stretch:100%;overflow-wrap:anywhere}.verd b.ent.ok{color:var(--yel)}.verd b.ent.no{color:var(--mut)}
+.verd .valert{color:#f0c06a;background:rgba(224,168,60,.08);border-top:1px solid rgba(224,168,60,.35)!important;font-weight:600}
+.v31s{list-style:none;margin:0;padding:0}.v31s>li{border-left:2px solid var(--line);padding:2px 0 8px 10px;margin:0 0 4px}.v31s h5{margin:0 0 2px;font:600 11px Archivo,sans-serif;color:var(--amb);letter-spacing:.06em;text-transform:uppercase}.v31s p{margin:0;font-size:12.5px}
+.v31t{list-style:none;margin:2px 0 0;padding:0;font-size:12.5px}.v31t li{margin:3px 0}.v31t li.L b{color:var(--grn)}.v31t li.S b{color:var(--red)}.v31t li.n{color:var(--mut)}.v31t small{display:block;color:var(--mut)}
+.pst{font:700 10px/1 Archivo,sans-serif;padding:3px 5px;border-radius:2px;margin-left:4px;letter-spacing:.04em;text-transform:uppercase}.pst.m{color:var(--yel);background:rgba(224,168,60,.12)}.pst.w{color:var(--red);background:rgba(232,88,78,.12)}
 </style>
 </head>
 <body>
@@ -467,7 +472,7 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
 <section class="guide hide" id="guide" aria-label="Como usar">
  <div class="gstep"><b>1</b><div><h4>Escolha a moeda e o tempo</h4><p>Digite o par (ex.: BTCUSDT) e clique no tempo gráfico. Os sinais do modelo existem só em 5m, 1h e 4h; os outros tempos servem para consulta.</p></div></div>
  <div class="gstep"><b>2</b><div><h4>Leia o painel de indicadores</h4><p>Cada indicador diz se está positivo (LONG), negativo (SHORT) ou neutro, ao vivo. A contagem mostra para onde a maioria aponta.</p></div></div>
- <div class="gstep"><b>3</b><div><h4>Compare com a leitura do modelo</h4><p>No topo da coluna e no cartão 02, o modelo mostra o viés, o status do tempo gráfico (aprovado, em pesquisa ou bloqueado) e o plano com stop e alvo.</p></div></div>
+ <div class="gstep"><b>3</b><div><h4>Compare com a leitura do modelo</h4><p>No topo da coluna e no cartão 03, o modelo mostra a tendência, o status do tempo gráfico (aprovado, em pesquisa ou bloqueado) e o plano com stop e alvo.</p></div></div>
  <div class="gstep warn"><b>!</b><div><h4>Ainda é simulação</h4><p>Nenhum tempo gráfico passou no teste com custos. Use para estudar e registrar no papel, não para operar dinheiro real.</p></div></div>
  <button type="button" id="guideX">Entendi</button>
 </section>
@@ -519,13 +524,18 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
   <div class="verd" id="verd" aria-live="polite"></div>
   <div class="card indc" id="indCard">
    <div class="row"><h3><i class="sn">01</i>Painel de indicadores</h3><span class="sp"></span><span class="mut sgPair" id="indTf"></span></div>
-   <p class="note ilead">Os indicadores mais usados por analistas, recalculados a cada segundo no tempo gráfico aberto. <b class="up">Positivo</b> favorece LONG, <b class="dn">negativo</b> favorece SHORT. Tire a sua conclusão.</p>
+   <p class="note ilead">Termômetro secundário: os indicadores mais usados por analistas, recalculados a cada segundo no tempo gráfico aberto. <b class="up">Positivo</b> favorece LONG, <b class="dn">negativo</b> favorece SHORT. Tire a sua conclusão.</p>
    <div class="tally" id="indTally"></div>
    <div id="indList" class="ilist"></div>
    <details class="gls"><summary>Como ler este painel</summary><p class="note">Passe o mouse sobre um indicador para ver o que ele mede. A contagem mostra para que lado a maioria aponta agora. <b>Ela não é chance de acerto:</b> todos olham o mesmo preço e costumam concordar entre si. No nosso teste histórico, eles juntos não deram vantagem depois das taxas. Use o painel para entender o mercado e confirme com o stop e o tamanho da posição.</p></details>
   </div>
+  <div class="card v31c" id="v31Card">
+   <div class="row"><h3><i class="sn">02</i>Três estágios (pesquisa)</h3><span class="sp"></span><span class="mut sgPair">4h → 1h → 15m/5m</span></div>
+   <div id="v31Body"><p class="note">Carregando…</p></div>
+   <p class="note">Macro do 4h, zona de valor do 1h e gatilho no tempo menor, roteados pelo regime. Só leitura e papel: não altera o cartão 03.</p>
+  </div>
   <div class="card sigc">
-   <div class="row"><h3><i class="sn">02</i>Leitura do modelo</h3><span class="mut sgPair" id="sgPair"></span><span class="sp"></span><button type="button" class="tbtn sm" id="sigCost">Custos</button><button type="button" class="tbtn sm" id="sigCopy">Copiar</button></div>
+   <div class="row"><h3><i class="sn">03</i>Leitura do modelo</h3><span class="mut sgPair" id="sgPair"></span><span class="sp"></span><button type="button" class="tbtn sm" id="sigCost">Custos</button><button type="button" class="tbtn sm" id="sigCopy">Copiar</button></div>
    <div id="costBox" class="hide costb"><label>Taxa maker na entrada (%) <input type="number" id="cMk" step="0.005" min="0"></label><label>Taxa taker na saída (%) <input type="number" id="cFee" step="0.005" min="0"></label><label>Slippage na saída (%) <input type="number" id="cSlip" step="0.01" min="0"></label><p class="note" style="grid-column:1/-1;margin:0">A entrada é por ordem limitada (maker) e a saída no stop é a mercado (taker). O padrão, 0,02% e 0,05%, é a tabela básica de futuros: confira a sua taxa na corretora.</p></div>
    <div class="sgTop"><div class="bias" id="hBias">—</div><div class="chips"><span class="fz" id="sgF"></span><span class="status" id="hStatus"></span></div></div>
    <p class="sgDo" id="sgCond"></p>
@@ -639,7 +649,7 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
   <label class="chk" style="font-size:13px;margin:8px 0"><input type="checkbox" id="alSig" checked> Avisar sinal aprovado (nota A ou B), stop e alvo das operações acompanhadas e estratégia desligada</label>
   <p class="mut" style="font-size:12px">Os alertas são conferidos a cada minuto no tempo gráfico atual, com a aba aberta. Ative “Alertas” no topo para ouvir o som e receber a notificação do navegador.</p>
  </div><div><h3>Alertas ativos</h3><ul class="trkLog" id="alList"></ul><h3 style="margin-top:10px">Disparados</h3><ul class="trkLog" id="alLog"></ul></div></div></div>
- <div class="pane hide" id="t11"><div class="row"><div class="jsum" id="regSum"></div><span class="sp"></span><button type="button" class="tbtn sm" id="regCsv">Exportar CSV</button></div>
+ <div class="pane hide" id="t11"><div class="row"><div class="jsum" id="regSum"></div><p class="mut" id="eaMx" style="font-size:12.5px;margin:6px 0 0"></p><span class="sp"></span><button type="button" class="tbtn sm" id="regCsv">Exportar CSV</button></div>
   <p class="mut" style="font-size:12px;margin:6px 0">Cada vela fechada em 1h, 4h e 1D da moeda aberta, das favoritas e das que já passaram por aqui é conferida. Quando qualquer estratégia dispara (aprovada ou não), o sinal fica salvo com as leituras e o resultado é conferido depois, com as mesmas regras do teste. Ao reabrir, as velas perdidas são buscadas. Uma estratégia com 20+ resultados ao vivo e lucro médio negativo (ou fator abaixo de 0,9 nos últimos 50) é desligada sozinha.</p>
   <div class="cols" style="grid-template-columns:1fr 2fr"><div><h3>Ao vivo por estratégia</h3><table class="ctab"><thead><tr><th>Estratégia</th><th>Tempo</th><th>Sinais</th><th>Acerto</th><th>Lucro médio</th><th>Estado</th></tr></thead><tbody id="regS"></tbody></table></div>
   <div class="scroll"><h3>Últimos sinais</h3><table class="ctab jt"><thead><tr><th>Vela</th><th>Moeda</th><th>Disparos</th><th>Decisão</th><th>Preço</th><th>Leituras</th><th>Resultado</th></tr></thead><tbody id="regB"></tbody></table></div></div></div>
@@ -2643,13 +2653,106 @@ function mtfTick(px) {
   $('helpB').addEventListener('click', () => show(g.classList.contains('hide')));
 })();
 /* ---------- v28: painel de indicadores clássicos para o usuário tirar a própria conclusão (não entra no motor) ---------- */
+/* ---------- v31 início */
+/* APEX v31: features puras (sem sinal), regime, os 3 estágios e os módulos roteados.
+   Tudo causal: na vela i só entram velas fechadas até i. Usado no teste (node) e na plataforma (navegador). */
+const FX = (() => {
+  const REGN = ['RANGE', 'TREND_UP', 'TREND_DOWN', 'SQUEEZE'];
+  const MODS = ['trend_pullback', 'trend_bos', 'range_sweep', 'range_vwap', 'squeeze_break'];
+  const ema = (a, n) => { const k = 2 / (n + 1), o = new Float64Array(a.length); let e = a[0]; for (let i = 0; i < a.length; i++) { e = i ? a[i] * k + e * (1 - k) : a[i]; o[i] = e; } return o; };
+  const wil = (a, n) => { const o = new Float64Array(a.length); let s = 0; for (let i = 0; i < a.length; i++) { if (i < n) { s += a[i]; o[i] = s / (i + 1); } else o[i] = (o[i - 1] * (n - 1) + a[i]) / n; } return o; };
+  /* S = {t,o,h,l,c,v} (arrays), tfMs = duração da vela */
+  function series(S, tfMs) {
+    const n = S.c.length, { o, h, l, c, v, t } = S;
+    const tr = new Float64Array(n), pdm = new Float64Array(n), mdm = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const pc = i ? c[i - 1] : c[i]; tr[i] = Math.max(h[i] - l[i], Math.abs(h[i] - pc), Math.abs(l[i] - pc)); const up = i ? h[i] - h[i - 1] : 0, dn = i ? l[i - 1] - l[i] : 0; pdm[i] = up > dn && up > 0 ? up : 0; mdm[i] = dn > up && dn > 0 ? dn : 0; }
+    const atr = wil(tr, 14), sp = wil(pdm, 14), sm = wil(mdm, 14), dx = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const p = sp[i] / (atr[i] || 1), m = sm[i] / (atr[i] || 1); dx[i] = p + m ? 100 * Math.abs(p - m) / (p + m) : 0; }
+    const adx = wil(dx, 14), e20 = ema(c, 20), e50 = ema(c, 50);
+    /* Bollinger 20,2: largura relativa e a média de 100 velas dela */
+    const bbw = new Float64Array(n), bbwAvg = new Float64Array(n); { let s = 0, s2 = 0; for (let i = 0; i < n; i++) { s += c[i]; s2 += c[i] * c[i]; if (i >= 20) { s -= c[i - 20]; s2 -= c[i - 20] * c[i - 20]; } const k = Math.min(20, i + 1), m = s / k, sd = Math.sqrt(Math.max(0, s2 / k - m * m)); bbw[i] = m ? 4 * sd / m : 0; } let a = 0; for (let i = 0; i < n; i++) { a += bbw[i]; if (i >= 100) a -= bbw[i - 100]; bbwAvg[i] = a / Math.min(100, i + 1); } }
+    const reg = new Int8Array(n);
+    for (let i = 0; i < n; i++) { const sl = i >= 10 ? (e50[i] - e50[i - 10]) / (atr[i] || 1) : 0;
+      reg[i] = i < 120 ? 0 : bbw[i] < 0.6 * bbwAvg[i] ? 3 : adx[i] >= 22 && sl >= 1 && c[i] > e50[i] ? 1 : adx[i] >= 22 && sl <= -1 && c[i] < e50[i] ? 2 : 0; }
+    /* pivôs N=5, conhecidos só 5 velas depois */
+    const N = 5, sh = new Float64Array(n).fill(NaN), slw = new Float64Array(n).fill(NaN); let lsh = NaN, lsl = NaN;
+    for (let i = 0; i < n; i++) { const j = i - N; if (j >= N) { let isH = true, isL = true; for (let q = j - N; q <= j + N; q++) { if (q === j) continue; if (h[q] >= h[j]) isH = false; if (l[q] <= l[j]) isL = false; } if (isH) lsh = h[j]; if (isL) lsl = l[j]; } sh[i] = lsh; slw[i] = lsl; }
+    /* bos (evento nesta vela e estado dos últimos 20) e sweep */
+    const bosE = new Int8Array(n), bos = new Int8Array(n), sw = new Int8Array(n); let lastB = 0, lastBi = -99;
+    for (let i = 1; i < n; i++) { const H = sh[i - 1], L = slw[i - 1];
+      if (H === H && c[i] > H && c[i - 1] <= H) { bosE[i] = 1; lastB = 1; lastBi = i; } else if (L === L && c[i] < L && c[i - 1] >= L) { bosE[i] = -1; lastB = -1; lastBi = i; }
+      bos[i] = i - lastBi <= 20 ? lastB : 0;
+      sw[i] = L === L && l[i] < L && c[i] > L ? 1 : H === H && h[i] > H && c[i] < H ? -1 : 0; }
+    /* volume relativo, VWAP do dia UTC, pavio */
+    const relv = new Float64Array(n), vw = new Float64Array(n), dva = new Float64Array(n), wick = new Float64Array(n), hh20 = new Float64Array(n), ll20 = new Float64Array(n);
+    { let s = 0, day = -1, pv = 0, vv = 0; for (let i = 0; i < n; i++) { /* s = soma das 20 velas anteriores */ relv[i] = i ? v[i] / ((s / Math.min(20, i)) || 1) : 1; s += v[i]; if (i >= 20) s -= v[i - 20];
+      const d = Math.floor(t[i] / 864e5); if (d !== day || tfMs >= 864e5) { day = d; pv = 0; vv = 0; } const tp = (h[i] + l[i] + c[i]) / 3; pv += tp * v[i]; vv += v[i]; vw[i] = vv ? pv / vv : c[i]; dva[i] = (c[i] - vw[i]) / (atr[i] || 1);
+      const rg = h[i] - l[i]; wick[i] = rg ? ((Math.min(o[i], c[i]) - l[i]) - (h[i] - Math.max(o[i], c[i]))) / rg : 0; } }
+    for (let i = 0; i < n; i++) { let a = -Infinity, b = Infinity; for (let q = Math.max(0, i - 20); q < i; q++) { if (h[q] > a) a = h[q]; if (l[q] < b) b = l[q]; } hh20[i] = a; ll20[i] = b; }
+    return { n, t, o, h, l, c, v, atr, adx, e20, e50, bbw, bbwAvg, reg, sh, sl: slw, bosE, bos, sw, relv, vw, dva, wick, hh20, ll20, tfMs };
+  }
+  /* índice da última vela fechada de X no instante tc (fim da vela do gatilho) */
+  function idxAt(X, tc, from) { let j = Math.max(0, from || 0); while (j + 1 < X.n && X.t[j + 1] + X.tfMs <= tc) j++; return X.t[j] + X.tfMs <= tc ? j : -1; }
+  /* zona de valor do 1h para o lado d, no preço px */
+  function zone(H, j, d, px, trend) {
+    const a = H.atr[j], z = [], near = lv => lv === lv && Math.abs(px - lv) <= 0.5 * a;
+    if (trend && near(H.e20[j])) z.push('EMA 20 do 1h');
+    if (d > 0 && near(H.sl[j])) z.push('fundo do 1h'); if (d < 0 && near(H.sh[j])) z.push('topo do 1h');
+    if (near(H.vw[j])) z.push('VWAP do dia');
+    for (let q = Math.max(0, j - 2); q <= j; q++) if (H.sw[q] === d) { z.push('varredura no 1h'); break; }
+    return z;
+  }
+  /* os 3 estágios numa vela de gatilho k. M4 = 4h, H = 1h, T = gatilho. route=false desliga o roteamento (comparação) */
+  function decide(M4, i4, H, j, T, k, route = true) {
+    const out = { macro: 'NEUTRAL', reg4: REGN[M4.reg[i4]], cands: [], why: [] };
+    const r4 = M4.reg[i4], px = T.c[k], up = T.c[k] > T.o[k], dn = T.c[k] < T.o[k], aT = T.atr[k];
+    out.macro = r4 === 1 ? 'ONLY_LONG' : r4 === 2 ? 'ONLY_SHORT' : 'NEUTRAL';
+    const tDir = route ? (r4 === 1 ? 1 : r4 === 2 ? -1 : 0) : (M4.c[i4] > M4.e50[i4] ? 1 : -1);
+    const allowT = !route || r4 === 1 || r4 === 2, allowR = !route || r4 === 0, allowS = !route || r4 === 3;
+    const add = (m, d, z) => { const ext = d > 0 ? T.l[k] - 0.5 * aT : T.h[k] + 0.5 * aT; let risk = Math.abs(px - ext); if (risk < aT) risk = aT; out.cands.push({ mod: m, dir: d, zone: z, entry: px, sl: px - d * risk, risk, rr: m.startsWith('range') ? 1.5 : 2 }); };
+    if (allowT && tDir) { const d = tDir, z = zone(H, j, d, px, true);
+      if (z.length && (d > 0 ? T.wick[k] >= 0.4 && up : T.wick[k] <= -0.4 && dn)) add('trend_pullback', d, z);
+      if (z.length && T.bosE[k] === d && T.relv[k] >= 1.2 && Math.abs(T.dva[k]) <= 2) add('trend_bos', d, z); }
+    if (allowR) for (const d of [1, -1]) { const z = zone(H, j, d, px, false).filter(x => x !== 'EMA 20 do 1h');
+      if (z.length && T.sw[k] === d) add('range_sweep', d, z);
+      if ((d > 0 ? H.dva[j] <= -2 : H.dva[j] >= 2) && (d > 0 ? T.wick[k] >= 0.4 && up : T.wick[k] <= -0.4 && dn)) add('range_vwap', d, ['VWAP esticada no 1h']); }
+    if (allowS) { let a = -Infinity, b = Infinity; for (let q = Math.max(0, j - 19); q <= j; q++) { if (H.h[q] > a) a = H.h[q]; if (H.l[q] < b) b = H.l[q]; }
+      if (T.relv[k] >= 2 && px > a && T.c[k - 1] <= a) add('squeeze_break', 1, ['máxima de 20 velas do 1h']);
+      if (T.relv[k] >= 2 && px < b && T.c[k - 1] >= b) add('squeeze_break', -1, ['mínima de 20 velas do 1h']); }
+    if (!out.cands.length) out.why.push(r4 === 3 ? 'SQUEEZE no 4h: só rompimento com volume alto' : !zone(H, j, 1, px, true).length && !zone(H, j, -1, px, true).length ? 'preço no meio do gráfico do 1h, longe de nível' : 'sem gatilho no tempo menor');
+    return out;
+  }
+  /* vetor de features para o meta-labeling */
+  const FN = ['side', 'r4_up', 'r4_dn', 'r4_rg', 'r4_sq', 'r1_up', 'r1_dn', 'r1_sq', 'rt_up', 'rt_dn', 'rt_sq', 'bos_t', 'sw_t', 'lrelv_t', 'dva_t', 'dva_1h', 'wick_t', 'adx_t', 'adx_4h', 'oiz', 'oi_ok', 'fz', 'hs', 'hc', 'risk_atr', 'atrp', ...MODS.map(m => 'm_' + m), 'g_t1', 'g_mid'];
+  function vec(M4, i4, H, j, T, k, cand, ext) {
+    const d = cand.dir, r4 = M4.reg[i4], r1 = H.reg[j], rt = T.reg[k], hr = new Date(T.t[k] + T.tfMs).getUTCHours() * 2 * Math.PI / 24;
+    const clip = (x, a) => Math.max(-a, Math.min(a, x));
+    return [d, +(r4 === 1), +(r4 === 2), +(r4 === 0), +(r4 === 3), +(r1 === 1) * d, +(r1 === 2) * d, +(r1 === 3), +(rt === 1) * d, +(rt === 2) * d, +(rt === 3), T.bos[k] * d, T.sw[k] * d, clip(Math.log(T.relv[k] || 1e-3), 3), clip(T.dva[k] * d, 6), clip(H.dva[j] * d, 6), T.wick[k] * d, T.adx[k] / 50, M4.adx[i4] / 50,
+      ext.oiz == null ? 0 : clip(ext.oiz * d, 5), ext.oiz == null ? 0 : 1, ext.fz == null ? 0 : clip(ext.fz * d, 5), Math.sin(hr), Math.cos(hr), cand.risk / (T.atr[k] || 1), T.atr[k] / T.c[k] * 100, ...MODS.map(m => +(cand.mod === m)), +(ext.g === 't1'), +(ext.g === 'mid')];
+  }
+  /* regressão logística com L2, gradiente em lote (padroniza pelo treino) */
+  function fitLR(X, y, lam = 1, it = 300) {
+    const n = X.length, p = X[0].length, mu = new Array(p).fill(0), sd = new Array(p).fill(0);
+    for (const x of X) for (let q = 0; q < p; q++) mu[q] += x[q] / n; for (const x of X) for (let q = 0; q < p; q++) sd[q] += (x[q] - mu[q]) ** 2 / n; for (let q = 0; q < p; q++) sd[q] = Math.sqrt(sd[q]) || 1;
+    const Z = X.map(x => x.map((v, q) => (v - mu[q]) / sd[q])); let w = new Array(p).fill(0), b = Math.log((y.reduce((s, v) => s + v, 0) + 1) / (n - y.reduce((s, v) => s + v, 0) + 1));
+    const mw = new Array(p).fill(0), vw2 = new Array(p).fill(0); let mb = 0, vb = 0; const lr = 0.05;
+    for (let t = 1; t <= it; t++) { const g = new Array(p).fill(0); let gb = 0; for (let i = 0; i < n; i++) { let z = b; for (let q = 0; q < p; q++) z += w[q] * Z[i][q]; const e = 1 / (1 + Math.exp(-z)) - y[i]; gb += e / n; for (let q = 0; q < p; q++) g[q] += e * Z[i][q] / n; }
+      for (let q = 0; q < p; q++) { g[q] += lam * w[q] / n; mw[q] = 0.9 * mw[q] + 0.1 * g[q]; vw2[q] = 0.999 * vw2[q] + 0.001 * g[q] * g[q]; w[q] -= lr * (mw[q] / (1 - 0.9 ** t)) / (Math.sqrt(vw2[q] / (1 - 0.999 ** t)) + 1e-8); }
+      mb = 0.9 * mb + 0.1 * gb; vb = 0.999 * vb + 0.001 * gb * gb; b -= lr * (mb / (1 - 0.9 ** t)) / (Math.sqrt(vb / (1 - 0.999 ** t)) + 1e-8); }
+    return { w, b, mu, sd };
+  }
+  const predLR = (m, x) => { let z = m.b; for (let q = 0; q < x.length; q++) z += m.w[q] * (x[q] - m.mu[q]) / m.sd[q]; return 1 / (1 + Math.exp(-z)); };
+  return { REGN, MODS, FN, series, idxAt, zone, decide, vec, fitLR, predLR };
+})();
+const V31P = {"mods":{"5m":{"trend_pullback":{"status":"BLOQUEADO","n":228527,"liq":-0.283,"ci":0.006,"pf":0.678,"bruto":-0.06,"jan":"0/12"},"trend_bos":{"status":"BLOQUEADO","n":45575,"liq":-0.232,"ci":0.013,"pf":0.72,"bruto":-0.059,"jan":"0/12"},"range_sweep":{"status":"BLOQUEADO","n":907490,"liq":-0.265,"ci":0.003,"pf":0.667,"bruto":-0.056,"jan":"0/12"},"range_vwap":{"status":"BLOQUEADO","n":114783,"liq":-0.256,"ci":0.007,"pf":0.672,"bruto":-0.072,"jan":"0/12"},"squeeze_break":{"status":"BLOQUEADO","n":91584,"liq":-0.188,"ci":0.009,"pf":0.756,"bruto":-0.041,"jan":"0/12"}},"15m":{"trend_pullback":{"status":"BLOQUEADO","n":78443,"liq":-0.191,"ci":0.01,"pf":0.763,"bruto":-0.045,"jan":"0/12"},"trend_bos":{"status":"BLOQUEADO","n":15322,"liq":-0.156,"ci":0.023,"pf":0.796,"bruto":-0.04,"jan":"1/12"},"range_sweep":{"status":"BLOQUEADO","n":382102,"liq":-0.161,"ci":0.004,"pf":0.776,"bruto":-0.028,"jan":"0/12"},"range_vwap":{"status":"BLOQUEADO","n":41401,"liq":-0.206,"ci":0.012,"pf":0.715,"bruto":-0.086,"jan":"0/12"},"squeeze_break":{"status":"BLOQUEADO","n":57119,"liq":-0.103,"ci":0.011,"pf":0.853,"bruto":-0.001,"jan":"1/12"}}},"filt":{"5m":{"sessao_5m":{"fica":true,"liq":-0.251,"ajuda":10,"janelas":12},"btc_contra":{"fica":false,"liq":-0.265,"ajuda":6,"janelas":12},"spike":{"fica":false,"liq":-0.268,"ajuda":0,"janelas":12},"time_stop":{"fica":false,"liq":-0.266,"ajuda":0,"janelas":12},"entrada_50":{"fica":false,"liq":-0.329,"ajuda":0,"janelas":12},"base":{"liq":-0.261}},"15m":{"btc_contra":{"fica":false,"liq":-0.163,"ajuda":5,"janelas":12},"spike":{"fica":false,"liq":-0.169,"ajuda":2,"janelas":12},"time_stop":{"fica":false,"liq":-0.167,"ajuda":3,"janelas":12},"entrada_50":{"fica":false,"liq":-0.203,"ajuda":0,"janelas":12},"base":{"liq":-0.163}}},"metaTxt":"Meta-labeling (regressão logística em walk-forward): reprovado nos dois gatilhos. No 15m ajudou em 5 de 11 semestres e no 5m em 2 de 11; AUC 0,55 e 0,54, quase um sorteio. Por isso a probabilidade dele não é mostrada nem usada."};
+/* ---------- v31 fim */
 const IND = (() => {
   const ema = (a, n) => { const k = 2 / (n + 1), o = []; let e = a[0]; for (let i = 0; i < a.length; i++) { e = i ? a[i] * k + e * (1 - k) : a[i]; o.push(e); } return o; };
   const sma = (a, n, i) => { let s = 0; for (let j = i - n + 1; j <= i; j++) s += a[j]; return s / n; };
   const wil = (a, n) => { const o = []; let s = 0; for (let i = 0; i < a.length; i++) { if (i < n) { s += a[i]; o.push(s / (i + 1)); } else o.push((o[i - 1] * (n - 1) + a[i]) / n); } return o; };
   const hi = (a, i, n) => Math.max(...a.slice(Math.max(0, i - n + 1), i + 1)), lo = (a, i, n) => Math.min(...a.slice(Math.max(0, i - n + 1), i + 1));
   const MEM = new Map(); let memKey = '';
-  function calc(C, key) {
+  function calc(C, key, D) {
     const n = C.length; if (n < 210) return null; const i = n - 1;
     if (key !== memKey) { MEM.clear(); memKey = key; }
     /* sinal com faixa morta: diferença menor que b = neutro. Histerese: quem já tinha lado só perde quando cai abaixo de b/2 */
@@ -2688,12 +2791,32 @@ const IND = (() => {
     add('Volume', 'VWAP do dia', sgn('vwap', px - vw, 0.1 * A14), P(vw), px > vw ? 'preço acima do preço médio do dia' : 'preço abaixo do preço médio do dia', 'Preço médio do dia pesado pelo volume. Grandes participantes usam como referência.');
     const bm = sma(c, 20, i); let sd = 0; for (let j = i - 19; j <= i; j++) sd += (c[j] - bm) ** 2; sd = Math.sqrt(sd / 20); const bu = bm + 2 * sd, bl = bm - 2 * sd;
     add('Volatilidade', 'Bandas de Bollinger', sgn('bb', px - bm, 0.1 * A14), `${P(bl)} – ${P(bu)}`, px >= bu ? 'acima da banda de cima: forte, mas esticado' : px <= bl ? 'abaixo da banda de baixo: fraco, mas esticado' : px > bm ? 'acima da linha do meio' : 'abaixo da linha do meio', 'Faixa de 2 desvios em volta da média de 20. Acima do meio favorece alta; tocar as bandas indica preço esticado.');
+
+    /* v31: mais indicadores, de famílias diferentes (estrutura, canal, regressão, fluxo, derivativos, BTC) */
+    { let ih = i - 25, il = i - 25; for (let j = i - 25; j <= i; j++) { if (h[j] >= h[ih]) ih = j; if (l[j] <= l[il]) il = j; } const au = 100 * (25 - (i - ih)) / 25, ad = 100 * (25 - (i - il)) / 25, ao = au - ad;
+      add('Tendência', 'Aroon (25)', sgn('aroon', ao, 40), `alta ${f2(au)} · baixa ${f2(ad)}`, ao >= 40 ? 'topos recentes mais novos que os fundos' : ao <= -40 ? 'fundos recentes mais novos que os topos' : 'sem lado claro', 'Mede há quantas velas foi o topo e o fundo das últimas 25. Topo recente = alta; fundo recente = baixa.'); }
+    { const dh = hi(h, i - 1, 20), dl = lo(l, i - 1, 20), pos = dh > dl ? (px - dl) / (dh - dl) : 0.5;
+      add('Tendência', 'Canal de Donchian (20)', px > dh ? 1 : px < dl ? -1 : sgn('don', pos - 0.5, 0.3), `${P(dl)} – ${P(dh)}`, px > dh ? 'rompeu a máxima de 20 velas' : px < dl ? 'perdeu a mínima de 20 velas' : pos >= 0.8 ? 'perto da máxima do canal' : pos <= 0.2 ? 'perto da mínima do canal' : 'no meio do canal: sem lado', 'Faixa entre a máxima e a mínima das últimas 20 velas. Romper a borda indica força nesse sentido.'); }
+    { let sx = 0, sy = 0, sxy = 0, sxx = 0; const N = 50; for (let q = 0; q < N; q++) { const y = c[i - N + 1 + q]; sx += q; sy += y; sxy += q * y; sxx += q * q; } const sl = (N * sxy - sx * sy) / (N * sxx - sx * sx), sa = sl * 10 / A14;
+      add('Tendência', 'Regressão linear (50)', sgn('lr', sa, 0.5), (sl >= 0 ? '+' : '') + f2(sa) + ' ATR/10 velas', sa >= 0.5 ? 'inclinação da reta para cima' : sa <= -0.5 ? 'inclinação da reta para baixo' : 'reta quase plana: sem lado', 'Reta que melhor passa pelos últimos 50 fechamentos. A inclinação, em ATR, mostra a direção média.'); }
+    let FXs = null; try { if (typeof FX !== 'undefined') FXs = FX.series({ t: C.map(x => x.t), o: C.map(x => x.o), h, l, c, v }, 6e4); } catch (e) {}
+    if (FXs) { const b = FXs.bos[i], sw2 = FXs.sw[i] || FXs.sw[i - 1] || FXs.sw[i - 2];
+      add('Estrutura', 'Estrutura de mercado (BOS)', b, b ? (b > 0 ? 'quebrou topo' : 'quebrou fundo') : 'interna', b > 0 ? 'fechou acima do último topo nas últimas 20 velas' : b < 0 ? 'fechou abaixo do último fundo nas últimas 20 velas' : 'sem quebra recente: estrutura interna, sem lado', 'Price action: rompimento do último topo ou fundo confirmado com fechamento de corpo.');
+      add('Estrutura', 'Varredura de liquidez', sw2, sw2 > 0 ? 'fundo varrido' : sw2 < 0 ? 'topo varrido' : 'nenhuma', sw2 > 0 ? 'furou o último fundo e fechou acima (stops capturados)' : sw2 < 0 ? 'furou o último topo e fechou abaixo (stops capturados)' : 'sem varredura nas últimas 3 velas: sem lado', 'Pavio além de um topo ou fundo anterior com fechamento de volta para dentro: sinal de liquidez capturada.'); }
+    { let mfv = 0, vs = 0; for (let j = i - 19; j <= i; j++) { const rg = h[j] - l[j]; mfv += rg ? ((c[j] - l[j]) - (h[j] - c[j])) / rg * v[j] : 0; vs += v[j]; } const cmf = vs ? mfv / vs : 0;
+      add('Volume', 'Chaikin Money Flow (20)', sgn('cmf', cmf, 0.05), f2(cmf), cmf >= 0.05 ? 'fechamentos na parte de cima das velas, com volume' : cmf <= -0.05 ? 'fechamentos na parte de baixo das velas, com volume' : 'fluxo equilibrado', 'Onde as velas fecham dentro da própria faixa, pesado pelo volume. Positivo = pressão compradora.'); }
+    if (D && D.funding && isFinite(D.funding.rate)) { const fr = D.funding.rate * 100;
+      add('Derivativos', 'Funding (leitura contrária)', fr > 0.05 ? -1 : fr < -0.03 ? 1 : 0, fr.toFixed(4).replace('.', ',') + '%', fr > 0.05 ? 'comprados pagando caro: lotado de LONG' : fr < -0.03 ? 'vendidos pagando: lotado de SHORT' : 'funding normal: sem lado', 'Taxa paga entre comprados e vendidos a cada 8 h. Muito alta indica excesso de compradores, o que costuma pesar contra a alta.'); }
+    if (D && D.oi && D.oi.length > 6) { const a0 = D.oi[D.oi.length - 7], b0 = D.oi[D.oi.length - 1], doi = (b0.oi / a0.oi - 1) * 100, k0 = C.findIndex(x => x.t >= a0.t), dp = k0 >= 0 ? (px / c[k0] - 1) * 100 : 0, sd = Math.abs(doi) < 1 ? 0 : (doi > 0 ? Math.sign(dp) : 0);
+      add('Derivativos', 'Open interest x preço', sd, `OI ${(doi >= 0 ? '+' : '') + doi.toFixed(1).replace('.', ',')}% · preço ${(dp >= 0 ? '+' : '') + dp.toFixed(1).replace('.', ',')}%`, sd > 0 ? 'posições novas entrando na alta' : sd < 0 ? 'posições novas entrando na queda' : doi <= -1 ? 'posições saindo: movimento sem combustível novo, sem lado' : 'OI parado: sem lado', 'Se o open interest sobe junto com o preço, o movimento tem dinheiro novo. Se cai, é fechamento de posições.'); }
+    if (D && D.btc && D.btc.length > 60 && !/^BTC/.test(D.sym || '')) { const bc = D.btc.map(x => x.c), be20 = ema(bc, 20), be50 = ema(bc, 50), k = bc.length - 1, bs = sgn('btc', be20[k] - be50[k], 0.001 * bc[k]);
+      add('Contexto', 'BTC no mesmo tempo gráfico', bs, `médias 20/50 ${bs > 0 ? 'em alta' : bs < 0 ? 'em baixa' : 'coladas'}`, bs > 0 ? 'BTC em alta: ajuda LONG em altcoins' : bs < 0 ? 'BTC em baixa: ajuda SHORT em altcoins' : 'BTC sem lado', 'As altcoins costumam seguir o BTC. Um sinal contra o BTC tem mais risco.'); }
     return out;
   }
   let lastHtml = '';
   function render() {
     const el = $('indList'); if (!el || !last || !last.D) return;
-    let R; try { R = calc(last.D.candles, last.D.sym + '|' + last.D.tf + '|' + last.D.ex); } catch (e) { R = null; }
+    let R; try { R = calc(last.D.candles, last.D.sym + '|' + last.D.tf + '|' + last.D.ex, last.D); } catch (e) { R = null; }
     if (!R) { el.innerHTML = '<p class="note">Poucas velas para calcular os indicadores.</p>'; $('indTally').innerHTML = ''; return; }
     const p = R.filter(x => x.s > 0).length, m = R.filter(x => x.s < 0).length, z = R.length - p - m, lead = p > m ? 'LONG' : m > p ? 'SHORT' : 'EMPATE';
     $('indTf').textContent = `${last.D.sym.replace(/USDT$/, '')} · ${LBL(last.D.tf)} · vela em formação`;
@@ -2706,19 +2829,68 @@ const IND = (() => {
   }
   return { calc, render };
 })();
+/* v31: os 3 estágios ao vivo (pesquisa). Não altera o sinal do modelo. */
+const V31 = (() => {
+  const cl = (C, ms) => (C || []).filter(k => k.t + ms <= Date.now());
+  const toS = C => ({ t: C.map(k => k.t), o: C.map(k => k.o), h: C.map(k => k.h), l: C.map(k => k.l), c: C.map(k => k.c), v: C.map(k => k.v) });
+  const MSx = { '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5 };
+  const get = (D, tf) => { if (tf === D.tf) return D.candles; const k = (D.mtfT || []).indexOf(tf); return k >= 0 && D.mtfC ? D.mtfC[k] : null; };
+  const RG = { RANGE: 'Lateral (RANGE)', TREND_UP: 'Tendência de alta', TREND_DOWN: 'Tendência de baixa', SQUEEZE: 'Compressão (SQUEEZE)' };
+  const MN = { trend_pullback: 'Pullback na tendência', trend_bos: 'Rompimento de estrutura (BOS)', range_sweep: 'Varredura de liquidez (spring/upthrust)', range_vwap: 'Volta para a VWAP', squeeze_break: 'Rompimento da compressão' };
+  const f2 = x => (x == null || !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(2)).replace('.', ','));
+  let lastH = '';
+  function calc(D) {
+    const X = {}; for (const tf of ['4h', '1h', '15m', '5m']) { const C = cl(get(D, tf), MSx[tf]); if (C.length < 140) return { err: `faltam velas de ${tf}` }; X[tf] = FX.series(toS(C), MSx[tf]); }
+    const i4 = X['4h'].n - 1, j1 = X['1h'].n - 1, r = { X, i4, j1, tg: {} };
+    for (const tf of ['15m', '5m']) { const k = X[tf].n - 1; r.tg[tf] = FX.decide(X['4h'], i4, X['1h'], j1, X[tf], k, true); }
+    const fh = D.fundHist || []; if (fh.length >= 30) { const w = fh.slice(-90), m = w.reduce((s, v) => s + v, 0) / w.length, sd = Math.sqrt(w.reduce((s, v) => s + (v - m) ** 2, 0) / w.length) || 1e-6; r.fz = (fh[fh.length - 1] - m) / sd; }
+    return r;
+  }
+  function render() {
+    const el = $('v31Body'); if (!el || !last || !last.D) return;
+    let R; try { R = calc(last.D); } catch (e) { R = { err: 'erro no cálculo' }; }
+    let html;
+    if (R.err) html = `<p class="note">Os estágios precisam de velas de 4h, 1h, 15m e 5m: ${esc(R.err)}.</p>`;
+    else {
+      const M4 = R.X['4h'], H = R.X['1h'], rg = FX.REGN[M4.reg[R.i4]], mac = rg === 'TREND_UP' ? 'só LONG' : rg === 'TREND_DOWN' ? 'só SHORT' : rg === 'SQUEEZE' ? 'só rompimento' : 'neutro (só reversão)';
+      const px = R.X['5m'].c[R.X['5m'].n - 1], zl = FX.zone(H, R.j1, 1, px, true), zs = FX.zone(H, R.j1, -1, px, true);
+      const st = (tf, m) => { const p = V31P.mods[tf] && V31P.mods[tf][m]; return p ? p.status : '—'; };
+      const wk = [0, 6].includes(new Date().getUTCDay());
+      const trig = tf => { const d = R.tg[tf]; if (tf === '5m' && wk) return `<li class="n"><b>5m:</b> fim de semana (UTC): gatilho do 5m bloqueado. Esse filtro passou no teste (10 de 12 semestres), mesmo sem deixar o 5m positivo.</li>`; if (!d.cands.length) return `<li class="n"><b>${tf}:</b> ${esc(d.why[0] || 'sem gatilho')}</li>`;
+        return d.cands.map(c => `<li class="${c.dir > 0 ? 'L' : 'S'}"><b>${tf}: ${c.dir > 0 ? 'LONG' : 'SHORT'}</b> · ${esc(MN[c.mod])} <span class="pst ${st(tf, c.mod) === 'EM_PESQUISA' ? 'm' : 'w'}">${st(tf, c.mod) === 'EM_PESQUISA' ? 'em pesquisa' : 'bloqueado'}</span><small>zona: ${esc(c.zone.join(', '))} · stop ${P(c.sl)} · alvo ${String(c.rr).replace('.', ',')}× o risco</small></li>`).join(''); };
+      const row = tf => { const S = R.X[tf], k = S.n - 1; return `<tr><td>${tf}</td><td>${FX.REGN[S.reg[k]]}</td><td>${S.bos[k]}</td><td>${S.sw[k]}</td><td>${f2(S.relv[k])}</td><td>${f2(S.dva[k])}</td><td>${f2(S.wick[k])}</td></tr>`; };
+      html = `<ol class="v31s">
+        <li><h5>Estágio 1 · Macro do 4h</h5><p><b>${esc(RG[rg])}</b>: ${mac}.</p></li>
+        <li><h5>Estágio 2 · Zona de valor do 1h</h5><p>${zl.length || zs.length ? `${zl.length ? `Para LONG: ${esc(zl.join(', '))}. ` : ''}${zs.length ? `Para SHORT: ${esc(zs.join(', '))}.` : ''}` : '<b>Preço no meio do gráfico, longe de nível: NO_TRADE.</b>'}</p></li>
+        <li><h5>Estágio 3 · Gatilho no 15m e no 5m</h5><ul class="v31t">${trig('15m')}${trig('5m')}</ul></li></ol>
+        <p class="note">${V31P.metaTxt}</p>
+        <details class="gls"><summary>Features agora (velas fechadas)</summary><div class="scroll"><table class="mtab"><thead><tr><th>Tempo</th><th>regime</th><th>bos_state</th><th>sweep_flag</th><th>rel_volume</th><th>dist_vwap_atr</th><th>wick_ratio</th></tr></thead><tbody>${['4h', '1h', '15m', '5m'].map(row).join('')}</tbody></table></div>
+        <p class="note">funding_zscore: ${R.fz == null ? 'sem histórico suficiente aqui' : f2(R.fz)}. oi_delta: o navegador só recebe 30 pontos de open interest, pouco para o z de 30 dias; ele entra só no teste.</p></details>`;
+    }
+    if (html !== lastH) { el.innerHTML = html; lastH = html; }
+  }
+  return { calc, render };
+})();
+
 /* faixa do topo: lado do modelo e saldo dos indicadores, sempre visíveis */
 const VERD = { ind: null };
 function renderVerd() {
-  const el = $('verd'); if (!el) return;
-  const b = ($('hBias').textContent || '').trim(), st = ($('hStatus').textContent || '').trim(), I = VERD.ind;
-  const sit = { 'NO_TRADE': 'sem entrada agora', 'SÓ CONSULTA': 'só consulta neste tempo', 'BLOQUEADO': 'bloqueado: não passou no teste', 'SINAL DE PESQUISA': 'entrada de pesquisa (papel)', 'SEM DADOS': 'aguardando dados' }[st] || st.toLowerCase();
-  const bc = b === 'LONG' ? 'up' : b === 'SHORT' ? 'dn' : '', il = I ? I.lead : '—', ic = il === 'LONG' ? 'up' : il === 'SHORT' ? 'dn' : '';
-  const note = !I || !/LONG|SHORT/.test(b) ? '' : il === 'EMPATE' ? 'Indicadores divididos: o mercado está sem direção clara.' : il === b ? 'Os dois apontam para o mesmo lado.' : 'Modelo e indicadores discordam: mais motivo para esperar.';
-  const html = `<div class="vd"><small>Modelo</small><b class="${bc}">${esc(b || '—')}</b><span>${esc(sit)}</span></div><div class="vd"><small>Indicadores</small><b class="${ic}">${il === 'EMPATE' ? 'DIVIDIDO' : il}</b><span>${I ? `${Math.max(I.p, I.m)} de ${I.n} ${il === 'SHORT' ? 'negativos' : il === 'LONG' ? 'positivos' : 'empatados'}` : ''}</span></div><p>${note} <em>Simulação: não é ordem de compra ou venda.</em></p>`;
+  const el = $('verd'); if (!el || !last || !last.a) return;
+  const A = last.a, D = last.D, b = ($('hBias').textContent || '').trim(), st = ($('hStatus').textContent || '').trim(), I = VERD.ind, cf = A.v31c;
+  const dn = b === 'LONG' ? 1 : b === 'SHORT' ? -1 : 0;
+  /* convicção = quantos de 4h, 1h e o tempo atual concordam com a tendência (estrutura e médias). Não é chance de acerto */
+  const tfs = [...new Set(['4h', '1h', D.tf])], q = (D.mtf || []).filter(m => tfs.includes(m.tf) && m.q), ag = q.filter(m => Math.sign(m.q.s) === dn).length, cv = !q.length ? '—' : ag === q.length ? 'Alta' : ag >= q.length - 1 && q.length > 1 ? 'Média' : 'Baixa';
+  const ok = st === 'SINAL DE PESQUISA', ent = ok ? 'SINAL DE PESQUISA' : st === 'BLOQUEADO' ? 'BLOQUEADO' : st === 'SÓ CONSULTA' ? 'SÓ CONSULTA' : 'NO_TRADE';
+  const sub = ok ? 'entrada só no papel' : st === 'BLOQUEADO' ? 'tempo bloqueado no teste' : st === 'SÓ CONSULTA' ? 'sinais só em 5m, 1h e 4h' : 'aguardar gatilho';
+  const al = []; if (cf && cf.conflict) al.push(`Conflito: tendência ${b}, mas ${dn > 0 ? cf.m : cf.p} de ${cf.n} indicadores apontam ${dn > 0 ? 'SHORT' : 'LONG'}.`);
+  if (cf && cf.bookLock) al.push(cf.bk.thin ? `Livro fino: spread ${cf.bk.spr.toFixed(3).replace('.', ',')}% e US$ ${Math.round(cf.bk.dep / 1e3)} mil até 0,25% do preço. Entrada travada (trava não testada).` : `Livro contra: ${Math.round(Math.abs(cf.bk.ofi) * 100)}% mais volume do lado ${cf.bk.ofi > 0 ? 'comprador' : 'vendedor'} nas 10 melhores filas. Entrada travada (trava não testada).`);
+  if (!ok && st === 'NO_TRADE' && !(cf && (cf.conflict || cf.bookLock))) al.push('Falta gatilho no checklist.');
+  const il = I ? I.lead : '—';
+  const html = `<div class="vd"><small>Tendência</small><b class="${dn > 0 ? 'up' : dn < 0 ? 'dn' : ''}">${esc(b || '—')}</b><span>Convicção ${cv.toLowerCase()} · ${ag} de ${q.length} tempos (4h, 1h, ${esc(D.tf)}) a favor</span></div><div class="vd"><small>Entrada</small><b class="ent ${ok ? 'ok' : 'no'}">${esc(ent)}</b><span>${esc(sub)}</span></div>${al.length ? `<p class="valert">⚠ ${esc(al.join(' '))}</p>` : ''}<p>Termômetro: ${I ? `${I.p} positivos, ${I.z} neutros e ${I.m} negativos (maioria ${il === 'EMPATE' ? 'dividida' : il})` : '—'}. A convicção conta tempos gráficos que concordam; ela não é chance de acerto. <em>Simulação: não é ordem de compra ou venda.</em></p>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
 }
 const visT = id => { const e = $(id); return e && !e.classList.contains('hide'); };
-function tickPanels() { try { IND.render(); renderVerd(); } catch (e) {} renderT(); if (visT('t9')) renderJ(); if (visT('t11')) renderReg(); if (visT('t10')) renderAl(); }
+function tickPanels() { try { IND.render(); renderVerd(); } catch (e) {} try { V31.render(); } catch (e) {} renderT(); if (visT('t9')) renderJ(); if (visT('t11')) renderReg(); if (visT('t10')) renderAl(); }
 function agoTxt(ts) { if (!ts) return ''; const s = Math.max(0, Math.round((Date.now() - ts) / 1000)); return s < 60 ? `há ${s} s` : s < 3600 ? `há ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `há ${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; }
 function liveRead(a, D) {
   const C = D.candles;
@@ -3115,7 +3287,7 @@ function show(D, soft) {
   calc();
   $('pWhy').textContent = `Stop ${p.why}.${p.magnet ? ` Liquidez ${L ? 'acima' : 'abaixo'} em ${P(p.magnet.p)} é o ímã natural do movimento.` : ''}`;
   $('sAt').textContent = `${esc(sg.probSrc || '')} · leitura das ${new Date().toLocaleTimeString('pt-BR')} · ${a.Ls.reduce((x, L) => x + L.comps.length, 0)} leituras`;
-  $('pRiskWhy').textContent = `Risco ${String(a.risk).replace('.', ',')}% da banca, escolhido por confluência ${a.conf}/4 e ${a.missing} dados ausentes. Tamanho da posição = banca × risco ÷ ${(Math.abs(p.entry - p.sl) / p.entry * 100).toFixed(2)}% (distância até o stop).`;
+  $('pRiskWhy').textContent = `Checklist: ${a.gates.filter(g => g[1]).length} de ${a.gates.length} itens verdes. Risco simulado ${String(0.25).replace('.', ',')}% da banca, o mínimo da faixa: sem estratégia aprovada, o tamanho por confiança (Kelly fracionado) dá zero, então fica no piso. Tamanho da posição = banca × risco ÷ ${(Math.abs(p.entry - p.sl) / p.entry * 100).toFixed(2)}% (distância até o stop).`;
   $('gt').innerHTML = a.gates.map(([k, ok]) => `<li class="${ok ? 'y' : 'n'}"><i>${ok ? '✓' : '✗'}</i>${esc(k)}</li>`).join('');
 
   $('mtAt') && ($('mtAt').textContent = live && $('auto').checked && !D.demo ? `Vela em formação de cada tempo atualizada com o preço a cada segundo. Velas completas recarregadas a cada 10 s (última carga ${agoTxt(D.at)}).` : `Atualizado às ${new Date(D.at || Date.now()).toLocaleTimeString('pt-BR')} · ative “Ao vivo” para atualizar sozinho`);
@@ -3513,11 +3685,11 @@ function saveReg() {
 let EAL = []; try { EAL = JSON.parse(localStorage.getItem('apexEA') || '[]'); } catch (e) {}
 const saveEA = () => { try { localStorage.setItem('apexEA', JSON.stringify(EAL.slice(-600))); } catch (e) {} };
 /* versão das regras do sinal: sinais de versões anteriores ficam guardados, mas não entram na conta dos 200 */
-var RULES = 'v27';
+var RULES = 'v31';
 function eaAdd(a, D) {
   if (D.demo || !D.ex || !D.meta || !a.plan || !a.plan.tps || !D.candles || !D.candles.length) return;
   const k = `${D.ex}|${a.sym}|${a.tf}|${D.candles[D.candles.length - 1].t}`; if (EAL.some(x => x.k === k)) return;
-  const c = sigCost(); EAL.push({ k, v: RULES, sym: a.sym, tf: a.tf, exk: exKey(D), m: mOf(D.meta), d: a.bias, e: a.plan.entry, sl: a.plan.sl, tp: a.plan.tps[0], t: Date.now(), c: (c.fee + c.slip) * 2 / 100 }); saveEA();
+  const c = sigCost(); EAL.push({ k, v: RULES, sym: a.sym, tf: a.tf, exk: exKey(D), m: mOf(D.meta), d: a.bias, e: a.plan.entry, sl: a.plan.sl, tp: a.plan.tps[0], t: Date.now(), c: (c.fee + c.slip) * 2 / 100, px0: a.px, spr: a.book ? a.book.spr : null }); saveEA();
 }
 function eaStats(tf) { const r = EAL.filter(x => x.v === RULES && (!tf || x.tf === tf) && typeof x.r === 'number').map(x => x.r), n = r.length, ev = n ? r.reduce((s, v) => s + v, 0) / n : 0, nf = EAL.filter(x => x.v === RULES && (!tf || x.tf === tf) && x.why === 'ordem não executada').length; return { n, ev, nf, fillPct: n + nf ? Math.round(100 * n / (n + nf)) : null, test: !(n >= 100 && ev > 0) }; }
 /* v26: resolve no próprio tempo do sinal, como no teste: ordem limitada por 2 velas, stop antes do alvo na mesma vela, saída por tempo */
@@ -3527,14 +3699,16 @@ async function eaResolveTD(x, ex) {
   if (!B.length) { if (now - x.t > (P.maxBars + 4) * ms) { x.r = null; x.why = 'sem dados'; } return; }
   let f = -1; for (let q = 0; q < Math.min(2, B.length); q++) if (L ? B[q].l < x.e : B[q].h > x.e) { f = q; break; }
   if (f < 0) { if (B.length >= 2) { x.r = null; x.why = 'ordem não executada'; } return; }
+  x.mae = x.mae || 0; x.mfe = x.mfe || 0;
   for (let q = f; q < B.length; q++) { const k = B[q];
-    if (L ? k.l <= x.sl : k.h >= x.sl) { x.r = -(R0 + ce) / R0; x.how = 'stop'; return; }
+    if (L ? k.l <= x.sl : k.h >= x.sl) { x.r = -(R0 + ce) / R0; x.how = 'stop'; x.mae = 1; return; }
     if (L ? k.h >= x.tp : k.l <= x.tp) { x.r = (Math.abs(x.tp - x.e) - ce) / R0; x.how = 'alvo'; return; }
+    x.mae = Math.max(x.mae, (L ? x.e - k.l : k.h - x.e) / R0); x.mfe = Math.max(x.mfe, (L ? k.h - x.e : x.e - k.l) / R0);
     if (q + 1 >= P.maxBars) { x.r = ((k.c - x.e) * x.d - ce) / R0; x.how = 'tempo'; return; } }
 }
 async function eaResolve() {
   for (const x of EAL.filter(x => x.r === undefined)) {
-    if (/^v2[6-9]$/.test(x.v || '')) { const ex = EX[x.exk]; if (ex) { try { await eaResolveTD(x, ex); } catch (e) {} await new Promise(r => setTimeout(r, 300)); } continue; }
+    if (/^v(2[6-9]|3\d)$/.test(x.v || '')) { const ex = EX[x.exk]; if (ex) { try { await eaResolveTD(x, ex); } catch (e) {} await new Promise(r => setTimeout(r, 300)); } continue; }
     if (Date.now() - x.t > 15 * 36e5) { x.r = null; x.why = 'sem dados'; continue; }
     const ex = EX[x.exk]; if (!ex) continue;
     try {
@@ -3608,6 +3782,8 @@ async function regCatch() {
 }
 function renderReg() {
   const el = $('regB'); if (!el) return;
+  { const E = EAL.filter(x => x.v === RULES && typeof x.r === 'number'), mm = k => E.length ? (E.reduce((s, x) => s + (x[k] || 0), 0) / E.length).toFixed(2).replace('.', ',') : '—', sl = EAL.filter(x => x.v === RULES && x.px0 && x.e), sg = sl.length ? (sl.reduce((s, x) => s + Math.abs(x.px0 - x.e) / x.e * 100, 0) / sl.length).toFixed(3).replace('.', ',') : '—';
+    $('eaMx') && ($('eaMx').textContent = `Papel ${RULES}: ${E.length} operações encerradas. MAE média ${mm('mae')} e MFE média ${mm('mfe')} vezes o risco. Distância média entre o preço do sinal e o preço da ordem: ${sg}%. Quando a execução real for registrada, ela entra aqui ao lado do preço simulado.`); }
   const done = REG.flatMap(r => r.f.filter(f => f.r != null).map(f => ({ ...f, tf: r.tf, bf: r.bf })));
   const live = done.filter(f => !f.bf);
   const by = {}; live.forEach(f => { const k = f.tf + '|' + f.s; (by[k] = by[k] || []).push(f.r); });
@@ -3710,13 +3886,16 @@ function scMetrics() {
 }
 /* v27: governança por tempo e grupo de moedas. Status vem do histórico (TDH); 5m e 1h nunca passam de pesquisa sem bruto positivo consistente */
 const TDGN = { t1: 'BTC e ETH', mid: 'mid caps líquidas', alt: 'altcoins voláteis' };
+function eaDrift(sym, tf) { const r = EAL.filter(x => x.sym === sym && x.tf === tf && typeof x.r === 'number').slice(-50).map(x => x.r), n = r.length; if (!n) return null; const ev = r.reduce((s, v) => s + v, 0) / n, sd = Math.sqrt(r.reduce((s, v) => s + (v - ev) ** 2, 0) / Math.max(1, n - 1)), gw = r.filter(v => v > 0).reduce((s, v) => s + v, 0), gl = -r.filter(v => v <= 0).reduce((s, v) => s + v, 0); return { n, ev, ci: 1.96 * sd / Math.sqrt(n), pf: gl ? gw / gl : 9, wr: r.filter(v => v > 0).length / n }; }
 function tdGov(tf, sym) {
   const g = TDG[sym] || (/^(BTC|ETH)USDT/.test(sym) ? 't1' : 'alt'), h = TDH[tf] && TDH[tf][g], gn = TDGN[g] + (TDG[sym] ? '' : ' (fora da lista testada)');
   if (!h) return { status: 'Bloqueado', g, gn, h: null, why: 'sem medição' };
   const why = h.status === 'Bloqueado' ? `expectativa histórica negativa (${fR(h.ev)} por operação com custos e bruto de ${fR(h.bruto)}; bruto positivo em só ${h.semPos} de ${h.semTot} semestres)`
     : h.status === 'Em pesquisa' ? `Em pesquisa: ${fR(h.ev)} ±${h.ci.toFixed(2).replace('.', ',')} por operação, fator de lucro ${h.pf.toFixed(2).replace('.', ',')}; falta margem de erro acima de zero e fator de lucro 1,15`
     : 'aprovado no histórico, ainda sem prova no papel';
-  return { status: h.status, g, gn, h, why };
+  /* drift: últimas 50 operações desta moeda e tempo no papel. Se o fator de lucro cair abaixo do histórico, bloqueia */
+  const dr = eaDrift(sym, tf); if (dr && dr.n >= 50 && dr.pf < h.pf) return { status: 'Bloqueado', g, gn, h, dr, why: `drift: fator de lucro ${dr.pf.toFixed(2).replace('.', ',')} nas últimas 50 operações no papel, abaixo do histórico ${h.pf.toFixed(2).replace('.', ',')} (média ${fR(dr.ev)} ±${dr.ci.toFixed(2).replace('.', ',')}: com 50 operações a margem é grande)` };
+  return { status: h.status, g, gn, h, dr, why };
 }
 function applyDec(a, D) {
   scMetrics();
@@ -3749,19 +3928,28 @@ function applyDec(a, D) {
     // sem estratégia aprovada: a direção do score aparece sempre, com a situação e o que esperar
     const S = a.sc || { score: 50, dir: a.bias, pil: [], pen: [], na: [], against: [], favor: [], reg: '' }, td = a.td, tdTf = a.tdTf, p = a.plan;
     const dN = td ? td.dir : S.dir, dir = dN > 0 ? 'LONG' : 'SHORT', gv = tdGov(a.tf, a.sym), H = gv.h;
-    const sit = !tdTf ? 'SÓ CONSULTA' : gv.status === 'Bloqueado' ? 'BLOQUEADO' : !td ? 'SEM DADOS' : td.ok ? 'SINAL DE PESQUISA' : 'NO_TRADE';
+    /* v31: tendência separada da entrada. Indicadores contra a tendência travam a entrada em NO_TRADE (aguardar gatilho) */
+    let IR = null; try { IR = IND.calc(D.candles, D.sym + '|' + D.tf + '|' + D.ex, D); } catch (e) {}
+    const ip = IR ? IR.filter(x => x.s > 0).length : 0, im2 = IR ? IR.filter(x => x.s < 0).length : 0, conflict = !!IR && (dN > 0 ? im2 > ip : ip > im2);
+    /* trava de livro (não testada: sem histórico grátis do livro). Spread, profundidade a 0,25% e desequilíbrio das 10 melhores filas */
+    let bk = null; if (D.depth && D.depth.bids && D.depth.bids.length && D.depth.asks.length) { const bb = D.depth.bids[0][0], ba = D.depth.asks[0][0], mid = (bb + ba) / 2, spr = (ba - bb) / mid * 100, band = mid * 0.0025, dB = D.depth.bids.filter(x => x[0] >= mid - band).reduce((s, x) => s + x[0] * x[1], 0), dA = D.depth.asks.filter(x => x[0] <= mid + band).reduce((s, x) => s + x[0] * x[1], 0), qb = D.depth.bids.slice(0, 10).reduce((s, x) => s + x[1], 0), qa = D.depth.asks.slice(0, 10).reduce((s, x) => s + x[1], 0), ofi = qb + qa ? (qb - qa) / (qb + qa) : 0;
+      bk = { spr, dep: Math.min(dB, dA), ofi, bb, ba, thin: spr >= 0.05 || Math.min(dB, dA) < 2e4, ofiAg: ofi * dN <= -0.3 }; }
+    a.book = bk; const bookLock = !!bk && (bk.thin || bk.ofiAg) && /^(5m|1h)$/.test(a.tf);
+    a.v31c = { conflict, p: ip, m: im2, n: IR ? IR.length : 0, dir: dN, bk, bookLock };
+    const sit = !tdTf ? 'SÓ CONSULTA' : gv.status === 'Bloqueado' ? 'BLOQUEADO' : !td ? 'SEM DADOS' : td.ok && !conflict && !bookLock ? 'SINAL DE PESQUISA' : 'NO_TRADE';
     $('hBias').textContent = dir; $('hBias').className = 'bias ' + (dN > 0 ? 'L' : 'S') + ' soft';
     const nOk = td ? td.chk.filter(c => c[1]).length : 0;
     $('sgF').textContent = tdTf ? `${gv.status.toUpperCase()} · ${gv.gn}` : `SCORE ${S.score}/100`; $('sgF').className = 'fz ' + (gv.status === 'Aprovado' ? 'g' : gv.status === 'Em pesquisa' ? 'm' : 'w');
     $('hStatus').textContent = sit; $('hStatus').className = 'status ' + (sit === 'SINAL DE PESQUISA' ? 'AGUARDAR' : sit === 'BLOQUEADO' || sit === 'NO_TRADE' ? 'CAUTELA' : 'AGUARDAR');
     $('pH').textContent = `Plano se o ${dir} for liberado (só simulação)`;
-    if (a.status === 'EXECUTAR' && tdTf && td) eaAdd(a, D); // registrado no papel como pesquisa, inclusive no 5m bloqueado
+    if (a.status === 'EXECUTAR' && tdTf && td && !conflict && !bookLock && gv.status !== 'Bloqueado') eaAdd(a, D); // registrado no papel como pesquisa, inclusive no 5m bloqueado
     const why = td ? td.why : (a.vetoNow || []), reg = td && td.regime ? (td.regime.dir ? `4h ${td.regime.dir > 0 ? 'de alta' : 'de baixa'}` : '4h sem tendência') : '';
     const what = !tdTf ? `Sinais só em 5m, 1h e 4h. Em ${LBL(a.tf)} o gráfico fica para consulta, e o viés ${dir} vem das médias e da estrutura.`
       : gv.status === 'Bloqueado' ? `BLOQUEADO no ${a.tf}: ${gv.why}. O viés ${dir} aparece só como leitura.${td ? (td.ok ? ' Agora o motor teria liberado uma entrada: ela entra no papel só como pesquisa.' : ' E agora também há NO_TRADE: ' + why.slice(0, 2).join('; ') + '.') : ''}`
       : !td ? 'Faltam velas de 4h ou de 1h para montar o top-down. Aguarde a próxima atualização.'
-      : td.ok ? `Sinal de pesquisa ${dir} no ${a.tf} (${td.trig}). Ordem limitada em ${P(td.entry)} por 2 velas, stop em ${P(td.sl)}, alvo em ${P(td.tp)} (${String(td.prof.rr).replace('.', ',')}× o risco). Vai para o papel. ${gv.why}.`
-      : `Sem entrada agora (NO_TRADE). O viés é ${dir}${reg ? ' (' + reg + ')' : ''}, mas a entrada está bloqueada: ${why.slice(0, 3).join('; ')}.`;
+      : td.ok ? `Sinal de pesquisa ${dir} no ${a.tf} (${td.trig}). Ordem limitada post-only (só maker) em ${P(td.entry)}${a.book ? `, ou na borda do spread (${P(dN > 0 ? a.book.bb : a.book.ba)})` : ''}, por 2 velas, stop em ${P(td.sl)}, alvo em ${P(td.tp)} (${String(td.prof.rr).replace('.', ',')}× o risco). Vai para o papel. ${gv.why}.`
+      : td.ok && conflict ? `Sem entrada agora (NO_TRADE · aguardar gatilho). O motor deu gatilho ${dir}, mas ${dN > 0 ? im2 : ip} de ${IR.length} indicadores apontam para o lado contrário. A tendência continua ${dir}; a entrada espera os dois concordarem.`
+      : `Sem entrada agora (NO_TRADE · aguardar gatilho). O viés é ${dir}${reg ? ' (' + reg + ')' : ''}, mas a entrada está bloqueada: ${why.slice(0, 3).join('; ')}.`;
     $('sgCond').innerHTML = esc(what) + `<span class="risk">Simulação: nenhum tempo está aprovado para dinheiro real.${td && !td.ok && why.length > 3 && gv.status !== 'Bloqueado' ? ' Também: ' + esc(why.slice(3).join('; ')) + '.' : ''}</span>`;
     const m = H;
     $('sExp').textContent = m ? fR(m.ev) : 'sem medição'; $('sExp').className = m ? (m.ev > 0 ? 'up' : 'dn') : 'tx';
