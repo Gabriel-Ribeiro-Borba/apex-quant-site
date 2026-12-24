@@ -1643,6 +1643,8 @@ var Apex = (function () {
     const g = TD.live(X, D.tf, { alt: !/^(BTC|ETH)USDT/.test(D.sym || '') });
     /* v32: KER do 1h (aprovado no teste: 10 de 14 semestres). Abaixo de 0,30 = zigue-zague, entrada travada */
     if (g && D.tf === '1h' && FLX.on.ker1h) { const C = X['1h'], k = FLX.ker(C.map(x => x.c), 10); g.ker = k; g.chk.push(['KER do 1h ≥ 0,30 (movimento direcional, não zigue-zague)', k >= 0.3]); if (k < 0.3 && g.ok) { g.ok = false; g.why.unshift(`KER do 1h ${k.toFixed(2).replace('.', ',')}, abaixo de 0,30: gráfico em zigue-zague`); } }
+    /* v32: divergência do CVD real no 1h (aprovada: 11 de 14 semestres; com a KER, 9 de 14). Só com volume agressor da corretora */
+    if (g && D.tf === '1h' && FLX.on.cvd1h) { const cv = FLX.cvd(X['1h']); if (cv && cv.real) { const dv = g.dir > 0 ? cv.dp > 0 && cv.d < 0 : cv.dp < 0 && cv.d > 0; g.chk.push(['CVD do 1h confirma o movimento (volume agressor, 20 velas)', !dv]); if (dv && g.ok) { g.ok = false; g.why.unshift(`CVD do 1h diverge: o preço ${g.dir > 0 ? 'subiu' : 'caiu'} em 20 velas sem o saldo agressor acompanhar`); } } else g.chk.push(['CVD do 1h: a corretora não envia volume agressor, trava não aplicada', true]); }
     return g;
   }
   function analyze(D) {
@@ -2755,10 +2757,11 @@ const V31P = {"mods":{"5m":{"trend_pullback":{"status":"BLOQUEADO","n":228527,"l
 /* ---------- v31 fim */
 /* v32 etapa 1: fluxo e ruído. Flags pelo teste (REGRAS-v32): só a KER do 1h passou */
 const FLX = (() => {
-  const on = { ker1h: true, ker5m: false, oiFunding: false, cvd: false };
+  const on = { ker1h: true, cvd1h: true, ker5m: false, oiFunding: false, cvdAprox: false };
   const ker = (c, w) => { const i = c.length - 1; if (i < w) return null; let s = 0; for (let j = i - w + 1; j <= i; j++) s += Math.abs(c[j] - c[j - 1]); return s ? Math.abs(c[i] - c[i - w]) / s : 0; };
   const z = (a, last) => { if (!a || a.length < 30) return null; const m = a.reduce((s, v) => s + v, 0) / a.length, sd = Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); return sd ? ((last ?? a[a.length - 1]) - m) / sd : 0; };
-  const cvd = C => { const n = C.length; if (n < 21) return null; let s = 0; for (let j = n - 20; j < n; j++) { const k = C[j], r = k.h - k.l; s += r ? k.v * ((k.c - k.l) - (k.h - k.c)) / r : 0; } return { d: s, dp: C[n - 1].c - C[n - 21].c }; };
+  /* CVD de 20 velas: com o volume agressor da corretora (taker buy) quando vem; senão, aproximação pela posição do fechamento */
+  const cvd = C => { const n = C.length; if (n < 21) return null; const real = C.slice(n - 20).every(k => isFinite(k.tb)); let s = 0; for (let j = n - 20; j < n; j++) { const k = C[j], r = k.h - k.l; s += real ? 2 * k.tb - k.v : r ? k.v * ((k.c - k.l) - (k.h - k.c)) / r : 0; } return { d: s, dp: C[n - 1].c - C[n - 21].c, real }; };
   return { on, ker, z, cvd };
 })();
 const IND = (() => {
@@ -2910,9 +2913,9 @@ function renderVerd() {
   /* cada alerta de fluxo ou ruído rebaixa a convicção um nível (leitura; só a KER do 1h trava a entrada) */
   const LV = ['Baixa', 'Média', 'Alta'], cv = cv0 === '—' ? '—' : LV[Math.max(0, LV.indexOf(cv0) - cvAdj)];
   if (noisy) al.push(`KER ${D.tf} ${f2v(kNow)} (< 0,30): gráfico em zigue-zague, convicção rebaixada${D.tf === '1h' ? ' e entrada travada' : ''}.`);
-  if (cvDiv) al.push(`CVD aproximado diverge: o preço ${dn > 0 ? 'subiu' : 'caiu'} em 20 velas sem confirmação do saldo comprador/vendedor.`);
+  if (cvDiv) al.push(`CVD${cvd0.real ? '' : ' aproximado'} diverge: o preço ${dn > 0 ? 'subiu' : 'caiu'} em 20 velas sem confirmação do saldo comprador/vendedor.`);
   if (sq) al.push(`OI ${f2v(zo)} desvios e funding ${f2v(zf)} desvios acima da média: risco de ${dn > 0 ? 'long' : 'short'} squeeze.`);
-  const flx = `<div class="flx"><span title="Razão de eficiência de Kaufman, 10 velas: 1 = direcional, 0 = zigue-zague">KER 5m <b>${f2v(kr['5m'])}</b> · 1h <b>${f2v(kr['1h'])}</b> · 4h <b>${f2v(kr['4h'])}</b></span><span title="z-score contra a média recente da própria moeda">z OI <b>${f2v(zo)}</b> · z funding <b>${f2v(zf)}</b></span><span title="Aproximação pela posição do fechamento na vela, 20 velas">CVD 20 <b class="${cvd0 ? (cvd0.d > 0 ? 'up' : 'dn') : ''}">${cvd0 ? (cvd0.d > 0 ? 'comprador' : 'vendedor') : '—'}</b></span><small>Flags pelo teste: KER do 1h ligada (trava entrada). KER do 5m, OI/funding e CVD não passaram: só rebaixam a convicção.</small></div>`;
+  const flx = `<div class="flx"><span title="Razão de eficiência de Kaufman, 10 velas: 1 = direcional, 0 = zigue-zague">KER 5m <b>${f2v(kr['5m'])}</b> · 1h <b>${f2v(kr['1h'])}</b> · 4h <b>${f2v(kr['4h'])}</b></span><span title="z-score contra a média recente da própria moeda">z OI <b>${f2v(zo)}</b> · z funding <b>${f2v(zf)}</b></span><span title="Aproximação pela posição do fechamento na vela, 20 velas">CVD 20${cvd0 && !cvd0.real ? ' (aprox.)' : ''} <b class="${cvd0 ? (cvd0.d > 0 ? 'up' : 'dn') : ''}">${cvd0 ? (cvd0.d > 0 ? 'comprador' : 'vendedor') : '—'}</b></span><small>Flags pelo teste: KER e CVD (volume agressor) do 1h ligadas e travam a entrada. KER do 5m, OI/funding e o CVD nos outros tempos não passaram: só rebaixam a convicção.</small></div>`;
   const il = I ? I.lead : '—';
   const html = `<div class="vd"><small>Tendência</small><b class="${dn > 0 ? 'up' : dn < 0 ? 'dn' : ''}">${esc(b || '—')}</b><span>Convicção ${cv.toLowerCase()} · ${ag} de ${q.length} tempos (${tfs.join(', ')}) a favor</span></div><div class="vd"><small>Entrada</small><b class="ent ${ok ? 'ok' : 'no'}">${esc(ent)}</b><span>${esc(sub)}</span></div>${flx}${al.length ? `<p class="valert">⚠ ${esc(al.join(' '))}</p>` : ''}<p>Termômetro: ${I ? `${I.p} positivos, ${I.z} neutros e ${I.m} negativos (maioria ${il === 'EMPATE' ? 'dividida' : il})` : '—'}. A convicção conta tempos gráficos que concordam; ela não é chance de acerto. <em>Simulação: não é ordem de compra ou venda.</em></p>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
