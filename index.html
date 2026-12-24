@@ -527,7 +527,7 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
   <div class="verd" id="verd" aria-live="polite"></div>
   <div class="card v33" id="v33Card">
    <div class="row"><h3><i class="sn">00</i>Motor de sinal</h3><span class="sp"></span><select id="v33Sel" class="tbtn sm" aria-label="Escolher o motor"><option value="A">A · Compressão + expansão</option><option value="B">B · Exaustão de derivativos</option></select></div>
-   <p class="note">Motores limpos, com 3 regras cada, só no 1h e no 4h e só nas 10 moedas mais líquidas. O 5m não gera sinal. Os parâmetros ficam congelados no papel por 2 a 4 semanas. Simulação: não é ordem.</p>
+   <p class="note">Motores limpos, com 3 regras cada, nas 10 moedas mais líquidas. Só a A no 4h entra no papel e nos alertas; o 1h e o motor B ficam só para ver. O 5m não gera sinal. Os parâmetros ficam congelados no papel por 2 a 4 semanas. Simulação: não é ordem.</p>
    <div id="v33Body"><p class="note">Carregando…</p></div>
   </div>
   <div class="card indc" id="indCard">
@@ -2922,15 +2922,19 @@ const V33 = (() => {
     for (const tf of ['1h', '4h']) {
       const now = Date.now(), K = L.K[tf].filter(k => k.t + MSx[tf] <= now); if (K.length < W90[tf] * 0.8 + 25) { out[tf] = { err: `faltam velas (${K.length})` }; continue; }
       const S = prep(K, tf), i = S.n - 1, R = { A: rulesA(S, tf, i), B: rulesB(S, tf, i, L.X) };
-      for (const m of ['A', 'B']) { const g = R[m]; if (!g.d) continue; const id = `${base}|${tf}|${m}|${S.t[i]}`; if (REG.some(x => x.id === id)) continue;
+      for (const m of ['A', 'B']) { const g = R[m]; if (!g.d || m !== 'A' || tf !== '4h') continue; /* v33.1: só a A no 4h entra na fila e nos alertas; B e 1h ficam só para ver */ const id = `${base}|${tf}|${m}|${S.t[i]}`; if (REG.some(x => x.id === id)) continue;
         if (REG.some(x => x.sym === base && x.tf === tf && x.mot === m && x.x == null && x.how !== 'anulada')) continue; /* uma operação por moeda de cada vez */
         let stop; if (m === 'A') { const z = range20(S, i + 1); stop = g.d > 0 ? Math.min(z.ll, S.l[i]) : Math.max(z.hh, S.h[i]); if (Math.abs(S.c[i] - stop) < S.atr[i]) stop = S.c[i] - g.d * S.atr[i]; } else stop = g.d > 0 ? S.l[i] - 0.2 * S.atr[i] : S.h[i] + 0.2 * S.atr[i];
-        REG.push({ id, v: VER, sym: base, tf, mot: m, d: g.d, t: S.t[i], tIn: S.t[i] + MSx[tf], stop0: stop, p: PAR[m][tf], atr: S.atr[i], fut: L.fut, at: Date.now() }); save(); }
+        REG.push({ id, v: VER, sym: base, tf, mot: m, d: g.d, t: S.t[i], tIn: S.t[i] + MSx[tf], stop0: stop, p: PAR[m][tf], atr: S.atr[i], fut: L.fut, at: Date.now() }); save();
+        if (typeof alertsOn !== 'undefined' && alertsOn) { const msg = `Motor A 4h: ${g.d > 0 ? 'LONG' : 'SHORT'} em ${base} (simulação)`; try { beep(); } catch (e) {} try { if (Notification.permission === 'granted') new Notification('APEX-QUANT', { body: msg }); } catch (e) {} } }
       const Sf = prep(L.K[tf], tf); for (const o of REG) if (o.sym === base && o.tf === tf && o.x == null && o.how !== 'anulada') { resolve(o, Sf, sm); if (o.x != null && L.X.fu) o.fuSum = L.X.fu.filter(f => f.t > o.tIn && f.t <= (o.tOut || 0) + MSx[tf]).reduce((s, f) => s + f.r, 0), o.r = ((o.x - o.E) * o.d - TK * o.E - TK * o.x - o.d * o.fuSum * o.E) / o.risk; }
       save(); out[tf] = { R, px: S.c[i], t: S.t[i], atr: S.atr[i], oiOk: !!(L.X.oi && L.X.oi.length), fuOk: !!L.X.fu };
     }
     return out;
   }
+  let CLOUD = null, cloudAt = 0;
+  async function cloud() { if (Date.now() - cloudAt < 3e5) return; cloudAt = Date.now(); try { const r = await fetch('papel/v33-a4h.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { CLOUD = await r.json(); render(); } } catch (e) {} }
+  setInterval(cloud, 6e4); setTimeout(cloud, 1500);
   let busy = false, qi = 0;
   async function scan() { if (busy || document.hidden) return; busy = true;
     try { const cur = last && last.D ? last.D.sym.replace(/USDT$/, '') : null, list = cur && SY.includes(cur) ? [cur, SY[qi++ % SY.length]] : [SY[qi++ % SY.length]];
@@ -2953,14 +2957,18 @@ const V33 = (() => {
         <div class="v33st ${dir ? (g.d > 0 ? 'up' : 'dn') : ''}">${dir ? `Sinal ${dir}: entrada na abertura da próxima vela` : 'NO_TRADE · as 3 regras não fecharam juntas'}</div>
         <ul class="v33c">${g.chk.map(c => `<li class="${c[1] ? 'ok' : 'no'}">${c[1] ? '✓' : '✗'} ${esc(c[0])}</li>`).join('')}</ul>
         ${op ? `<p class="note"><b class="${op.d > 0 ? 'up' : 'dn'}">${op.d > 0 ? 'LONG' : 'SHORT'} no papel</b> desde ${new Date(op.tIn).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: entrada ${op.E ? fmtP(op.E) : 'na abertura'}, stop ${fmtP(op.stopNow || op.stop0)}${mot === 'A' ? ` (móvel, ${op.p}× ATR)` : `, alvo ${op.p.toString().replace('.', ',')}× o risco`}${op.open != null ? `, em aberto ${f3(op.open)}× o risco` : ''}.</p>` : ''}</div>`; }).join('') + (st && st.fut === false ? '<p class="note">Futuros da Binance bloqueados nesta rede: velas do spot e sem OI/funding (o motor B não opera).</p>' : '');
-    const mine = REG.filter(o => o.mot === mot && o.v === VER), done = mine.filter(o => o.r != null && o.how !== 'anulada'), sR = stats(done.map(o => o.r)), opn = mine.filter(o => o.x == null && o.how !== 'anulada').length;
+    const queue = mot === 'A' ? '' : '<p class="note">O motor B perdeu no teste (1h e 4h) e fica só para ver: não registra no papel nem dispara alerta.</p>';
+    const mine = REG.filter(o => o.mot === mot && o.v === VER && o.tf === '4h'), done = mine.filter(o => o.r != null && o.how !== 'anulada'), sR = stats(done.map(o => o.r)), opn = mine.filter(o => o.x == null && o.how !== 'anulada').length;
     let s0 = null; try { s0 = localStorage.getItem('apexV33Start'); } catch (e) {}
     el.innerHTML = `${live}
       <h5 class="v33h">Walk-forward 2021–2026 (blocos cegos de 6 meses, 10 moedas, com custos)</h5>
       <div class="scroll"><table class="mtab"><thead><tr><th></th><th>Expectativa (× risco)</th><th>Fator de lucro</th><th>Queda máx.</th><th>Operações</th></tr></thead><tbody>${wf('1h')}${wf('4h')}</tbody></table></div>
-      <h5 class="v33h">Papel ao vivo (${VER}, parâmetros congelados desde ${START.split('-').reverse().join('/')})</h5>
-      <p class="note">${sR ? `${sR.n} encerradas: ${f3(sR.m)}${sR.ci != null ? ' ±' + sR.ci.toFixed(3).replace('.', ',') : ''}× o risco por operação, fator de lucro ${sR.pf == null ? '—' : f2(sR.pf)}, queda máxima ${f2(sR.dd)}. ` : 'Nenhuma operação encerrada ainda. '}${opn} aberta(s). Registro separado do antigo; varre as 10 moedas enquanto a página está aberta${s0 ? ', desde ' + new Date(s0).toLocaleDateString('pt-BR') : ''}.</p>`;
+      ${queue}<h5 class="v33h">Papel da A no 4h (${VER}, parâmetros congelados desde ${START.split('-').reverse().join('/')})</h5>
+      ${CLOUD ? cloudHtml() : ''}<p class="note">${CLOUD ? 'Cópia local deste navegador: ' : ''}${sR ? `${sR.n} encerradas: ${f3(sR.m)}${sR.ci != null ? ' ±' + sR.ci.toFixed(3).replace('.', ',') : ''}× o risco por operação, fator de lucro ${sR.pf == null ? '—' : f2(sR.pf)}, queda máxima ${f2(sR.dd)}. ` : 'Nenhuma operação encerrada ainda. '}${opn} aberta(s). Registro separado do antigo; varre as 10 moedas enquanto a página está aberta${s0 ? ', desde ' + new Date(s0).toLocaleDateString('pt-BR') : ''}.</p>`;
   }
+  function cloudHtml() { const c = CLOUD, z = c.resumo || {}, ops = (c.ops || []).slice(-8).reverse(), dt = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `<p class="note"><b>Registro na nuvem</b>, recalculado a cada vela fechada do 4h sem depender desta aba (${esc(c.fonte || '')}; atualizado ${dt(c.gerado)}): ${z.n ? `${z.n} encerradas, ${f3(z.media)}${z.margem95 != null ? ' ±' + z.margem95.toFixed(3).replace('.', ',') : ''}× o risco por operação, fator de lucro ${z.fatorLucro == null ? '—' : f2(z.fatorLucro)}, queda máxima ${f2(z.quedaMax)}` : 'nenhuma encerrada ainda'}; ${z.abertas || 0} aberta(s).</p>`
+      + (ops.length ? `<div class="scroll"><table class="mtab"><thead><tr><th>Moeda</th><th>Lado</th><th>Sinal</th><th>Situação</th><th>× risco</th></tr></thead><tbody>${ops.map(o => `<tr><td>${esc(o.moeda)}</td><td class="${o.d > 0 ? 'up' : 'dn'}">${o.d > 0 ? 'LONG' : 'SHORT'}</td><td>${dt(o.tSinal)}</td><td>${esc(o.status)}</td><td>${o.r != null ? f3(o.r) : o.aberto != null ? f3(o.aberto) + ' (aberto)' : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''); }
   function init() { const s = $('v33Sel'); if (!s) return; s.addEventListener('change', () => { mot = s.value === 'B' ? 'B' : 'A'; try { localStorage.setItem('apexMotor', mot); } catch (e) {} render(); }); render(); }
   return { render, init, scan, REG: () => REG, PAR, WF, rulesA, rulesB, prep };
 })();
