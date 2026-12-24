@@ -442,6 +442,7 @@ h3 .sn{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--amb);
 .guide{background:#121317!important;border-color:var(--line)!important}
 .gstep b{border-color:var(--amb)!important;color:var(--amb)!important}
 .verd b.ent{font-size:19px;font-stretch:100%;overflow-wrap:anywhere}.verd b.ent.ok{color:var(--yel)}.verd b.ent.no{color:var(--mut)}
+.verd .flx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.verd .flx b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:500}.verd .flx b.up{color:var(--grn)}.verd .flx b.dn{color:var(--red)}.verd .flx small{width:100%;font-size:11px}
 .verd .valert{color:#f0c06a;background:rgba(224,168,60,.08);border-top:1px solid rgba(224,168,60,.35)!important;font-weight:600}
 .v31s{list-style:none;margin:0;padding:0}.v31s>li{border-left:2px solid var(--line);padding:2px 0 8px 10px;margin:0 0 4px}.v31s h5{margin:0 0 2px;font:600 11px Archivo,sans-serif;color:var(--amb);letter-spacing:.06em;text-transform:uppercase}.v31s p{margin:0;font-size:12.5px}
 .v31t{list-style:none;margin:2px 0 0;padding:0;font-size:12.5px}.v31t li{margin:3px 0}.v31t li.L b{color:var(--grn)}.v31t li.S b{color:var(--red)}.v31t li.n{color:var(--mut)}.v31t small{display:block;color:var(--mut)}
@@ -1639,7 +1640,10 @@ var Apex = (function () {
     const get = tf => { if (tf === D.tf) return D.candles; if (D.htf && D.htf.tf === tf) return D.htf.candles; const k = (D.mtfT || []).indexOf(tf); return k >= 0 && D.mtfC ? D.mtfC[k] : null; };
     const X = { [D.tf]: cl(get(D.tf), D.tf), '4h': cl(get('4h'), '4h'), '1h': cl(get('1h'), '1h'), fu: [] };
     if (X['4h'].length < 260 || X['1h'].length < 120 || X[D.tf].length < 330) return null;
-    return TD.live(X, D.tf, { alt: !/^(BTC|ETH)USDT/.test(D.sym || '') });
+    const g = TD.live(X, D.tf, { alt: !/^(BTC|ETH)USDT/.test(D.sym || '') });
+    /* v32: KER do 1h (aprovado no teste: 10 de 14 semestres). Abaixo de 0,30 = zigue-zague, entrada travada */
+    if (g && D.tf === '1h' && FLX.on.ker1h) { const C = X['1h'], k = FLX.ker(C.map(x => x.c), 10); g.ker = k; g.chk.push(['KER do 1h ≥ 0,30 (movimento direcional, não zigue-zague)', k >= 0.3]); if (k < 0.3 && g.ok) { g.ok = false; g.why.unshift(`KER do 1h ${k.toFixed(2).replace('.', ',')}, abaixo de 0,30: gráfico em zigue-zague`); } }
+    return g;
   }
   function analyze(D) {
     const C = D.candles, n = C.length, i = n - 1;
@@ -2167,17 +2171,19 @@ const binance = {
       return;
     }
     const oip = OIP.slice().reverse().find(p => ALL_TF.indexOf(p) <= ALL_TF.indexOf(tf)) || '5m';
-    const [prem, oi, lsr, dep, top, fh] = await Promise.all([
+    const [prem, oi, lsr, dep, top, fh, oih] = await Promise.all([
       safe(j(`${FAPI}/fapi/v1/premiumIndex?symbol=${m.sym}`)),
       safe(j(`${FAPI}/futures/data/openInterestHist?symbol=${m.sym}&period=${oip}&limit=30`)),
       safe(j(`${FAPI}/futures/data/globalLongShortAccountRatio?symbol=${m.sym}&period=${oip}&limit=1`)),
       safe(j(`${FAPI}/fapi/v1/depth?symbol=${m.sym}&limit=500`)),
       safe(j(`${FAPI}/futures/data/topLongShortPositionRatio?symbol=${m.sym}&period=${oip}&limit=1`)),
-      safe(j(`${FAPI}/fapi/v1/fundingRate?symbol=${m.sym}&limit=10`)),
+      safe(j(`${FAPI}/fapi/v1/fundingRate?symbol=${m.sym}&limit=90`)),
+      (OIH[m.sym] && Date.now() - OIH[m.sym].at < 3e5) ? Promise.resolve(OIH[m.sym].d) : safe(j(`${FAPI}/futures/data/openInterestHist?symbol=${m.sym}&period=1h&limit=500`)).then(d => { if (d && d.length) OIH[m.sym] = { at: Date.now(), d }; return d; }),
     ]);
     if (prem && +prem.indexPrice) { D.basis = ((+prem.markPrice - +prem.indexPrice) / +prem.indexPrice) * 100; if (prem.interestRate != null) D.fundNext = +prem.lastFundingRate; }
     if (top && top.length) D.topLsr = +top[top.length - 1].longShortRatio;
     if (fh && fh.length) D.fundHist = fh.map(x => +x.fundingRate);
+    if (oih && oih.length) D.oiH = oih.map(x => +x.sumOpenInterest);
     if (prem && prem.lastFundingRate != null) D.funding = { rate: +prem.lastFundingRate };
     if (oi && oi.length) { D.oi = oi.map(x => ({ t: +x.timestamp, oi: +x.sumOpenInterest })); D.oiPeriod = oip; }
     if (lsr && lsr.length) D.lsr = +lsr[lsr.length - 1].longShortRatio;
@@ -2186,6 +2192,7 @@ const binance = {
     src.push(['Funding', D.funding ? 'ao vivo' : null], [`Open Interest (${oip})`, D.oi ? 'ao vivo' : null], ['Long/Short de contas', D.lsr ? 'ao vivo' : null], ['Livro de ofertas', D.depth ? 'ao vivo' : null]);
   },
 };
+const OIH = {};
 const gate = {
   name: 'Gate',
   async resolve(sym) {
@@ -2746,6 +2753,14 @@ const FX = (() => {
 })();
 const V31P = {"mods":{"5m":{"trend_pullback":{"status":"BLOQUEADO","n":228527,"liq":-0.283,"ci":0.006,"pf":0.678,"bruto":-0.06,"jan":"0/12"},"trend_bos":{"status":"BLOQUEADO","n":45575,"liq":-0.232,"ci":0.013,"pf":0.72,"bruto":-0.059,"jan":"0/12"},"range_sweep":{"status":"BLOQUEADO","n":907490,"liq":-0.265,"ci":0.003,"pf":0.667,"bruto":-0.056,"jan":"0/12"},"range_vwap":{"status":"BLOQUEADO","n":114783,"liq":-0.256,"ci":0.007,"pf":0.672,"bruto":-0.072,"jan":"0/12"},"squeeze_break":{"status":"BLOQUEADO","n":91584,"liq":-0.188,"ci":0.009,"pf":0.756,"bruto":-0.041,"jan":"0/12"}},"15m":{"trend_pullback":{"status":"BLOQUEADO","n":78443,"liq":-0.191,"ci":0.01,"pf":0.763,"bruto":-0.045,"jan":"0/12"},"trend_bos":{"status":"BLOQUEADO","n":15322,"liq":-0.156,"ci":0.023,"pf":0.796,"bruto":-0.04,"jan":"1/12"},"range_sweep":{"status":"BLOQUEADO","n":382102,"liq":-0.161,"ci":0.004,"pf":0.776,"bruto":-0.028,"jan":"0/12"},"range_vwap":{"status":"BLOQUEADO","n":41401,"liq":-0.206,"ci":0.012,"pf":0.715,"bruto":-0.086,"jan":"0/12"},"squeeze_break":{"status":"BLOQUEADO","n":57119,"liq":-0.103,"ci":0.011,"pf":0.853,"bruto":-0.001,"jan":"1/12"}}},"filt":{"5m":{"sessao_5m":{"fica":true,"liq":-0.251,"ajuda":10,"janelas":12},"btc_contra":{"fica":false,"liq":-0.265,"ajuda":6,"janelas":12},"spike":{"fica":false,"liq":-0.268,"ajuda":0,"janelas":12},"time_stop":{"fica":false,"liq":-0.266,"ajuda":0,"janelas":12},"entrada_50":{"fica":false,"liq":-0.329,"ajuda":0,"janelas":12},"base":{"liq":-0.261}},"15m":{"btc_contra":{"fica":false,"liq":-0.163,"ajuda":5,"janelas":12},"spike":{"fica":false,"liq":-0.169,"ajuda":2,"janelas":12},"time_stop":{"fica":false,"liq":-0.167,"ajuda":3,"janelas":12},"entrada_50":{"fica":false,"liq":-0.203,"ajuda":0,"janelas":12},"base":{"liq":-0.163}}},"metaTxt":"Meta-labeling (regressão logística em walk-forward): reprovado nos dois gatilhos. No 15m ajudou em 5 de 11 semestres e no 5m em 2 de 11; AUC 0,55 e 0,54, quase um sorteio. Por isso a probabilidade dele não é mostrada nem usada."};
 /* ---------- v31 fim */
+/* v32 etapa 1: fluxo e ruído. Flags pelo teste (REGRAS-v32): só a KER do 1h passou */
+const FLX = (() => {
+  const on = { ker1h: true, ker5m: false, oiFunding: false, cvd: false };
+  const ker = (c, w) => { const i = c.length - 1; if (i < w) return null; let s = 0; for (let j = i - w + 1; j <= i; j++) s += Math.abs(c[j] - c[j - 1]); return s ? Math.abs(c[i] - c[i - w]) / s : 0; };
+  const z = (a, last) => { if (!a || a.length < 30) return null; const m = a.reduce((s, v) => s + v, 0) / a.length, sd = Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); return sd ? ((last ?? a[a.length - 1]) - m) / sd : 0; };
+  const cvd = C => { const n = C.length; if (n < 21) return null; let s = 0; for (let j = n - 20; j < n; j++) { const k = C[j], r = k.h - k.l; s += r ? k.v * ((k.c - k.l) - (k.h - k.c)) / r : 0; } return { d: s, dp: C[n - 1].c - C[n - 21].c }; };
+  return { on, ker, z, cvd };
+})();
 const IND = (() => {
   const ema = (a, n) => { const k = 2 / (n + 1), o = []; let e = a[0]; for (let i = 0; i < a.length; i++) { e = i ? a[i] * k + e * (1 - k) : a[i]; o.push(e); } return o; };
   const sma = (a, n, i) => { let s = 0; for (let j = i - n + 1; j <= i; j++) s += a[j]; return s / n; };
@@ -2879,14 +2894,27 @@ function renderVerd() {
   const A = last.a, D = last.D, b = ($('hBias').textContent || '').trim(), st = ($('hStatus').textContent || '').trim(), I = VERD.ind, cf = A.v31c;
   const dn = b === 'LONG' ? 1 : b === 'SHORT' ? -1 : 0;
   /* convicção = quantos de 4h, 1h e o tempo atual concordam com a tendência (estrutura e médias). Não é chance de acerto */
-  const tfs = [...new Set(['4h', '1h', D.tf])], q = (D.mtf || []).filter(m => tfs.includes(m.tf) && m.q), ag = q.filter(m => Math.sign(m.q.s) === dn).length, cv = !q.length ? '—' : ag === q.length ? 'Alta' : ag >= q.length - 1 && q.length > 1 ? 'Média' : 'Baixa';
+  const tfs = [...new Set(['4h', '1h', D.tf])], q = (D.mtf || []).filter(m => tfs.includes(m.tf) && m.q), ag = q.filter(m => Math.sign(m.q.s) === dn).length, cv0 = !q.length ? '—' : ag === q.length ? 'Alta' : ag >= q.length - 1 && q.length > 1 ? 'Média' : 'Baixa';
+  /* v32: fluxo e ruído */
+  const MSv = { '5m': 3e5, '1h': 36e5, '4h': 144e5 }, gc = tf => { const C = tf === D.tf ? D.candles : (D.mtfT || []).includes(tf) ? D.mtfC[D.mtfT.indexOf(tf)] : null; return C ? C.filter(k => k.t + (MSv[tf] || MS[tf]) <= Date.now()) : null; };
+  const kr = {}; for (const tf of ['5m', '1h', '4h']) { const C = gc(tf); kr[tf] = C ? FLX.ker(C.map(k => k.c), 10) : null; }
+  const kNow = kr[D.tf] ?? (gc(D.tf) ? FLX.ker(gc(D.tf).map(k => k.c), 10) : null), noisy = kNow != null && kNow < 0.3 && /^(5m|1h)$/.test(D.tf);
+  const zo = FLX.z(D.oiH), zf = FLX.z(D.fundHist), cvd0 = gc(D.tf) ? FLX.cvd(gc(D.tf)) : null, cvDiv = cvd0 && (dn > 0 ? cvd0.dp > 0 && cvd0.d < 0 : cvd0.dp < 0 && cvd0.d > 0), sq = zo != null && zf != null && zo >= 2 && (dn > 0 ? zf >= 2 : zf <= -2);
+  const f2v = x => x == null ? '—' : x.toFixed(2).replace('.', ',');
+  const cvAdj = [noisy, cvDiv, sq].filter(Boolean).length;
   const ok = st === 'SINAL DE PESQUISA', ent = ok ? 'SINAL DE PESQUISA' : st === 'BLOQUEADO' ? 'BLOQUEADO' : st === 'SÓ CONSULTA' ? 'SÓ CONSULTA' : 'NO_TRADE';
   const sub = ok ? 'entrada só no papel' : st === 'BLOQUEADO' ? 'tempo bloqueado no teste' : st === 'SÓ CONSULTA' ? 'sinais só em 5m, 1h e 4h' : 'aguardar gatilho';
   const al = []; if (cf && cf.conflict) al.push(`Conflito: tendência ${b}, mas ${dn > 0 ? cf.m : cf.p} de ${cf.n} indicadores apontam ${dn > 0 ? 'SHORT' : 'LONG'}.`);
   if (cf && cf.bookLock) al.push(cf.bk.thin ? `Livro fino: spread ${cf.bk.spr.toFixed(3).replace('.', ',')}% e US$ ${Math.round(cf.bk.dep / 1e3)} mil até 0,25% do preço. Entrada travada (trava não testada).` : `Livro contra: ${Math.round(Math.abs(cf.bk.ofi) * 100)}% mais volume do lado ${cf.bk.ofi > 0 ? 'comprador' : 'vendedor'} nas 10 melhores filas. Entrada travada (trava não testada).`);
   if (!ok && st === 'NO_TRADE' && !(cf && (cf.conflict || cf.bookLock))) al.push('Falta gatilho no checklist.');
+  /* cada alerta de fluxo ou ruído rebaixa a convicção um nível (leitura; só a KER do 1h trava a entrada) */
+  const LV = ['Baixa', 'Média', 'Alta'], cv = cv0 === '—' ? '—' : LV[Math.max(0, LV.indexOf(cv0) - cvAdj)];
+  if (noisy) al.push(`KER ${D.tf} ${f2v(kNow)} (< 0,30): gráfico em zigue-zague, convicção rebaixada${D.tf === '1h' ? ' e entrada travada' : ''}.`);
+  if (cvDiv) al.push(`CVD aproximado diverge: o preço ${dn > 0 ? 'subiu' : 'caiu'} em 20 velas sem confirmação do saldo comprador/vendedor.`);
+  if (sq) al.push(`OI ${f2v(zo)} desvios e funding ${f2v(zf)} desvios acima da média: risco de ${dn > 0 ? 'long' : 'short'} squeeze.`);
+  const flx = `<div class="flx"><span title="Razão de eficiência de Kaufman, 10 velas: 1 = direcional, 0 = zigue-zague">KER 5m <b>${f2v(kr['5m'])}</b> · 1h <b>${f2v(kr['1h'])}</b> · 4h <b>${f2v(kr['4h'])}</b></span><span title="z-score contra a média recente da própria moeda">z OI <b>${f2v(zo)}</b> · z funding <b>${f2v(zf)}</b></span><span title="Aproximação pela posição do fechamento na vela, 20 velas">CVD 20 <b class="${cvd0 ? (cvd0.d > 0 ? 'up' : 'dn') : ''}">${cvd0 ? (cvd0.d > 0 ? 'comprador' : 'vendedor') : '—'}</b></span><small>Flags pelo teste: KER do 1h ligada (trava entrada). KER do 5m, OI/funding e CVD não passaram: só rebaixam a convicção.</small></div>`;
   const il = I ? I.lead : '—';
-  const html = `<div class="vd"><small>Tendência</small><b class="${dn > 0 ? 'up' : dn < 0 ? 'dn' : ''}">${esc(b || '—')}</b><span>Convicção ${cv.toLowerCase()} · ${ag} de ${q.length} tempos (4h, 1h, ${esc(D.tf)}) a favor</span></div><div class="vd"><small>Entrada</small><b class="ent ${ok ? 'ok' : 'no'}">${esc(ent)}</b><span>${esc(sub)}</span></div>${al.length ? `<p class="valert">⚠ ${esc(al.join(' '))}</p>` : ''}<p>Termômetro: ${I ? `${I.p} positivos, ${I.z} neutros e ${I.m} negativos (maioria ${il === 'EMPATE' ? 'dividida' : il})` : '—'}. A convicção conta tempos gráficos que concordam; ela não é chance de acerto. <em>Simulação: não é ordem de compra ou venda.</em></p>`;
+  const html = `<div class="vd"><small>Tendência</small><b class="${dn > 0 ? 'up' : dn < 0 ? 'dn' : ''}">${esc(b || '—')}</b><span>Convicção ${cv.toLowerCase()} · ${ag} de ${q.length} tempos (${tfs.join(', ')}) a favor</span></div><div class="vd"><small>Entrada</small><b class="ent ${ok ? 'ok' : 'no'}">${esc(ent)}</b><span>${esc(sub)}</span></div>${flx}${al.length ? `<p class="valert">⚠ ${esc(al.join(' '))}</p>` : ''}<p>Termômetro: ${I ? `${I.p} positivos, ${I.z} neutros e ${I.m} negativos (maioria ${il === 'EMPATE' ? 'dividida' : il})` : '—'}. A convicção conta tempos gráficos que concordam; ela não é chance de acerto. <em>Simulação: não é ordem de compra ou venda.</em></p>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
 }
 const visT = id => { const e = $(id); return e && !e.classList.contains('hide'); };
